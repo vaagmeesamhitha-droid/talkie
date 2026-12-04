@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eloquence Studio — Communication, Current Affairs &amp; Lexicon</title>
+  <meta name="description" content="A daily intellectual gym to sharpen communication, master high-utility vocabulary, understand current affairs, and cultivate voracious reading habits." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">Æ</div>
+        <div>
+          <h1 class="brand-title">Eloquence Studio</h1>
+          <p class="brand-subtitle">Articulation · Current Affairs · Lexicon · Voracious Mind</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="stat-pill" title="Daily practice streak">
+          <span class="stat-dot"></span>
+          <span id="streak-count">1</span> day streak
+        </div>
+        <div class="stat-pill" title="Vocabulary words mastered">
+          <span id="mastered-count">0</span>/<span id="total-vocab-count">0</span> words
+        </div>
+        <button id="theme-toggle" class="btn btn-ghost btn-sm" type="button" aria-label="Toggle color theme">
+          <span id="theme-icon">☾</span> <span id="theme-label">Dark</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Primary Navigation -->
+    <nav class="nav-tabs" role="tablist" aria-label="Main sections">
+      <button class="nav-tab active" role="tab" aria-selected="true" data-tab="today">
+        Today's Briefing
+      </button>
+      <button class="nav-tab" role="tab" aria-selected="false" data-tab="gym">
+        Communication Gym
+      </button>
+      <button class="nav-tab" role="tab" aria-selected="false" data-tab="affairs">
+        Current Affairs
+      </button>
+      <button class="nav-tab" role="tab" aria-selected="false" data-tab="lexicon">
+        Lexicon &amp; Reading
+      </button>
+      <button class="nav-tab" role="tab" aria-selected="false" data-tab="prompt">
+        Master Prompt &amp; AI Coach
+      </button>
+    </nav>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+      <!-- TAB 1: TODAY'S BRIEFING -->
+      <section id="tab-today" class="tab-panel active" role="tabpanel">
+        <div class="hero-banner">
+          <div>
+            <span class="eyebrow" id="today-date">DAILY INTELLECTUAL RITUAL</span>
+            <h2>Read widely. Think sharply. Speak with precision.</h2>
+            <p class="lead">
+              Spend 15 focused minutes a day here: absorb one global issue, master one precision word,
+              practice structuring an argument out loud or in writing, and log what you read.
+            </p>
+          </div>
+          <div class="ritual-checklist card">
+            <h3>Today's 15-Minute Ritual</h3>
+            <label class="check-item">
+              <input type="checkbox" data-ritual="word" />
+              <span>Learn &amp; use today's word in a sentence</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" data-ritual="affairs" />
+              <span>Read 1 current affairs brief &amp; steelman it</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" data-ritual="speak" />
+              <span>Complete a 60-second structured response</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" data-ritual="read" />
+              <span>Log 10+ pages or an essay you read today</span>
+            </label>
+            <div class="ritual-progress-bar">
+              <div id="ritual-progress-fill" class="ritual-progress-fill"></div>
+            </div>
+            <p class="muted small" id="ritual-status">0 of 4 completed today</p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <!-- Word of the Day -->
+          <article class="card spotlight-card">
+            <div class="card-header">
+              <span class="eyebrow">WORD OF THE DAY</span>
+              <button id="shuffle-wotd" class="btn btn-ghost btn-xs" type="button">Next word ↻</button>
+            </div>
+            <div id="wotd-container"></div>
+          </article>
+
+          <!-- Briefing of the Day -->
+          <article class="card spotlight-card">
+            <div class="card-header">
+              <span class="eyebrow">WORLDVIEW BRIEFING</span>
+              <button class="btn btn-ghost btn-xs" type="button" data-jump-tab="affairs">All briefings →</button>
+            </div>
+            <div id="daily-brief-container"></div>
+          </article>
+        </div>
+
+        <!-- Upgrade Your Phrasing + Mental Model -->
+        <div class="grid-2 mt-lg">
+          <article class="card">
+            <div class="card-header">
+              <span class="eyebrow">PHRASING UPGRADE</span>
+              <button id="next-upgrade" class="btn btn-ghost btn-xs" type="button">Another pair ↻</button>
+            </div>
+            <div id="upgrade-container"></div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <span class="eyebrow">MENTAL MODEL IN FOCUS</span>
+              <button id="next-model" class="btn btn-ghost btn-xs" type="button">Another model ↻</button>
+            </div>
+            <div id="model-container"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- TAB 2: COMMUNICATION GYM -->
+      <section id="tab-gym" class="tab-panel" role="tabpanel" hidden>
+        <div class="section-intro">
+          <div>
+            <span class="eyebrow">COMMUNICATION GYM</span>
+            <h2>Structure your thoughts under pressure</h2>
+            <p class="muted">
+              Choose a communication framework and an impromptu prompt. Speak aloud (with optional live voice transcription)
+              or type your response, then run the instant rhetoric analyzer.
+            </p>
+          </div>
+        </div>
+
+        <!-- Frameworks Strip -->
+        <div class="framework-strip" id="framework-strip"></div>
+
+        <div class="grid-gym mt-md">
+          <!-- Left: Prompt & Timer -->
+          <div class="card">
+            <div class="card-header">
+              <span class="eyebrow">IMPROMPTU CHALLENGE</span>
+              <div class="btn-row">
+                <select id="prompt-category" class="select-sm" aria-label="Prompt category">
+                  <option value="all">All Categories</option>
+                  <option value="Current Affairs">Current Affairs</option>
+                  <option value="Leadership & Work">Leadership &amp; Work</option>
+                  <option value="Persuasion & Debate">Persuasion &amp; Debate</option>
+                  <option value="Storytelling">Storytelling</option>
+                </select>
+                <button id="new-drill-btn" class="btn btn-secondary btn-xs" type="button">New Prompt ↻</button>
+              </div>
+            </div>
+
+            <blockquote id="drill-question" class="drill-question"></blockquote>
+            <div id="drill-meta" class="drill-meta"></div>
+
+            <!-- Timer + Voice Controls -->
+            <div class="timer-bar">
+              <div class="timer-display" id="timer-display">01:00</div>
+              <div class="btn-row">
+                <select id="timer-duration" class="select-sm" aria-label="Timer duration">
+                  <option value="60">60 sec</option>
+                  <option value="90">90 sec</option>
+                  <option value="120">2 min</option>
+                </select>
+                <button id="timer-toggle" class="btn btn-primary btn-sm" type="button">Start Timer</button>
+                <button id="timer-reset" class="btn btn-ghost btn-sm" type="button">Reset</button>
+              </div>
+            </div>
+
+            <div class="composer-wrap">
+              <div class="composer-toolbar">
+                <label for="gym-response" class="small muted">Your spoken transcript or written response</label>
+                <div class="btn-row">
+                  <button id="mic-btn" class="btn btn-secondary btn-xs" type="button">🎙 Start Dictation</button>
+                  <button id="clear-gym-btn" class="btn btn-ghost btn-xs" type="button">Clear</button>
+                </div>
+              </div>
+              <textarea
+                id="gym-response"
+                rows="8"
+                placeholder="Example using PREP:&#10;Point: ...&#10;Reason: ...&#10;Example: ...&#10;Point: ...&#10;&#10;Tip: Try weaving in today's vocabulary word!"
+              ></textarea>
+              <div class="composer-footer">
+                <span id="mic-status" class="small muted">Voice dictation uses your browser's Speech API (Chrome/Edge).</span>
+                <div class="btn-row">
+                  <button id="analyze-btn" class="btn btn-primary btn-sm" type="button">Analyze Rhetoric</button>
+                  <button id="save-drill-btn" class="btn btn-secondary btn-sm" type="button">Save Entry</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Analysis Output & Saved Logs -->
+          <div class="stack">
+            <article class="card" id="analysis-card">
+              <div class="card-header">
+                <span class="eyebrow">RHETORIC &amp; CLARITY AUDIT</span>
+                <span id="target-word-badge" class="badge"></span>
+              </div>
+              <div id="analysis-output" class="analysis-output">
+                <p class="muted">
+                  Write or dictate a response and click <strong>Analyze Rhetoric</strong> to inspect filler words,
+                  lexical diversity, sentence pacing, PREP structure cues, and vocabulary usage.
+                </p>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <span class="eyebrow">RECENT PRACTICE LOG</span>
+                <button id="clear-logs-btn" class="btn btn-ghost btn-xs" type="button">Clear</button>
+              </div>
+              <div id="practice-logs" class="practice-logs"></div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: CURRENT AFFAIRS -->
+      <section id="tab-affairs" class="tab-panel" role="tabpanel" hidden>
+        <div class="section-intro">
+          <div>
+            <span class="eyebrow">CURRENT AFFAIRS &amp; WORLDVIEW</span>
+            <h2>Understand the story behind the headline</h2>
+            <p class="muted">
+              Every issue includes context, why it matters, dinner-table talking points, and a steelman counterpoint so you never rely on shallow hot takes.
+            </p>
+          </div>
+          <div class="btn-row">
+            <button id="fetch-live-btn" class="btn btn-primary btn-sm" type="button">
+              ↻ Fetch Live Headlines
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Feed Box -->
+        <div id="live-feed-box" class="card mb-lg" hidden>
+          <div class="card-header">
+            <span class="eyebrow">LIVE WORLD &amp; TECH HEADLINES (PUBLIC APIs)</span>
+            <span id="live-feed-status" class="small muted"></span>
+          </div>
+          <div id="live-feed-list" class="live-feed-grid"></div>
+        </div>
+
+        <!-- Topic Filters -->
+        <div class="filter-pills" id="affairs-filters">
+          <button class="pill active" data-domain="all" type="button">All Domains</button>
+          <button class="pill" data-domain="Technology & AI" type="button">Technology &amp; AI</button>
+          <button class="pill" data-domain="Geopolitics" type="button">Geopolitics</button>
+          <button class="pill" data-domain="Economics & Policy" type="button">Economics &amp; Policy</button>
+          <button class="pill" data-domain="Science & Energy" type="button">Science &amp; Energy</button>
+          <button class="pill" data-domain="Culture & Media" type="button">Culture &amp; Media</button>
+        </div>
+
+        <div id="affairs-grid" class="affairs-grid mt-md"></div>
+      </section>
+
+      <!-- TAB 4: LEXICON & READING -->
+      <section id="tab-lexicon" class="tab-panel" role="tabpanel" hidden>
+        <div class="section-intro">
+          <div>
+            <span class="eyebrow">LEXICON &amp; VORACIOUS READING</span>
+            <h2>Build a sharp vocabulary &amp; intellectual diet</h2>
+            <p class="muted">
+              Master words through active usage—not passive memorization—and cultivate a voracious reading routine across essays, books, and mental models.
+            </p>
+          </div>
+          <div class="btn-row">
+            <input id="vocab-search" type="search" class="input-sm" placeholder="Search words or themes..." aria-label="Search vocabulary" />
+            <select id="vocab-filter" class="select-sm" aria-label="Filter vocabulary">
+              <option value="all">All Words</option>
+              <option value="unmastered">To Learn</option>
+              <option value="mastered">Mastered</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Interactive Flashcard Arena -->
+        <div class="grid-2 mt-md">
+          <article class="card">
+            <div class="card-header">
+              <span class="eyebrow">ACTIVE RECALL FLASHCARD</span>
+              <span id="flashcard-counter" class="small muted">1 / 1</span>
+            </div>
+            <div id="flashcard-stage" class="flashcard-stage"></div>
+            <div class="flashcard-controls">
+              <button id="prev-card-btn" class="btn btn-ghost btn-sm" type="button">← Previous</button>
+              <button id="flip-card-btn" class="btn btn-secondary btn-sm" type="button">Flip Card</button>
+              <button id="mark-mastered-btn" class="btn btn-primary btn-sm" type="button">✓ Mark Mastered</button>
+              <button id="next-card-btn" class="btn btn-ghost btn-sm" type="button">Next →</button>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <span class="eyebrow">USE IT IN A SENTENCE</span>
+              <span class="small muted">Active production locks words into memory</span>
+            </div>
+            <div id="sentence-challenge"></div>
+          </article>
+        </div>
+
+        <!-- Word Grid -->
+        <h3 class="subsection-title">Curated Lexicon</h3>
+        <div id="vocab-grid" class="vocab-grid"></div>
+
+        <!-- Voracious Reader Log & Curated Syllabus -->
+        <div class="grid-2 mt-lg">
+          <article class="card">
+            <div class="card-header">
+              <span class="eyebrow">VORACIOUS READING &amp; IDEAS LOG</span>
+            </div>
+            <form id="reading-form" class="reading-form">
+              <input id="read-title" type="text" placeholder="Book, essay, article, or podcast title..." required />
+              <div class="form-row">
+                <select id="read-type" aria-label="Reading format">
+                  <option value="Essay">Essay / Longform</option>
+                  <option value="Book">Book</option>
+                  <option value="News Analysis">News Analysis</option>
+                  <option value="Lecture / Podcast">Lecture / Podcast</option>
+                </select>
+                <button class="btn btn-primary btn-sm" type="submit">Log Item</button>
+              </div>
+              <textarea id="read-takeaway" rows="2" placeholder="1-sentence core takeaway in your own words..."></textarea>
+            </form>
+            <div id="reading-log-list" class="practice-logs mt-md"></div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <span class="eyebrow">CURATED VORACIOUS SYLLABUS</span>
+              <span class="small muted">High-signal publications &amp; books</span>
+            </div>
+            <div id="syllabus-list" class="syllabus-list"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- TAB 5: MASTER PROMPT & AI COACH -->
+      <section id="tab-prompt" class="tab-panel" role="tabpanel" hidden>
+        <div class="section-intro">
+          <div>
+            <span class="eyebrow">MASTER PROMPT STUDIO</span>
+            <h2>Your personal AI Communication, Affairs &amp; Reading Coach</h2>
+            <p class="muted">
+              Customize this prompt for your goals and paste it into Gemini, ChatGPT, or Claude—or plug in your own Gemini API key below to run it right here.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid-prompt mt-md">
+          <!-- Customizer & Generated Master Prompt -->
+          <article class="card">
+            <div class="card-header">
+              <span class="eyebrow">CUSTOMIZE YOUR MASTER PROMPT</span>
+              <button id="copy-master-prompt" class="btn btn-primary btn-sm" type="button">Copy Master Prompt</button>
+            </div>
+
+            <div class="prompt-controls">
+              <label>
+                <span>Primary Focus</span>
+                <select id="cfg-focus">
+                  <option value="balanced">Balanced (Communication + Affairs + Vocabulary + Reading)</option>
+                  <option value="speaking">Executive Presence &amp; Impromptu Speaking</option>
+                  <option value="writing">Crisp, Persuasive Writing &amp; Storytelling</option>
+                  <option value="interviews">Debates, Interviews &amp; Analytical Thinking</option>
+                </select>
+              </label>
+              <label>
+                <span>Daily Time Budget</span>
+                <select id="cfg-time">
+                  <option value="15 minutes">15 minutes (Daily Sprint)</option>
+                  <option value="30 minutes">30 minutes (Deep Session)</option>
+                  <option value="5 minutes">5 minutes (Micro-Habit)</option>
+                </select>
+              </label>
+              <label>
+                <span>Target Tone</span>
+                <select id="cfg-tone">
+                  <option value="articulate, warm, and incisive">Articulate, warm &amp; incisive</option>
+                  <option value="calm, executive, and authoritative">Calm, executive &amp; authoritative</option>
+                  <option value="witty, well-read, and conversational">Witty, well-read &amp; conversational</option>
+                </select>
+              </label>
+              <label>
+                <span>Topics of Interest</span>
+                <input id="cfg-interests" type="text" value="Technology, geopolitics, economics, philosophy, science, and culture" />
+              </label>
+            </div>
+
+            <pre id="master-prompt-output" class="prompt-code"></pre>
+
+            <div class="subsection-title-row">
+              <span class="eyebrow">SPECIALIZED FOLLOW-UP PROMPTS</span>
+            </div>
+            <div id="prompt-library" class="prompt-library"></div>
+          </article>
+
+          <!-- Optional In-Browser Gemini Coach -->
+          <article class="card">
+            <div class="card-header">
+              <span class="eyebrow">OPTIONAL LIVE AI COACH (BYO GEMINI KEY)</span>
+              <span class="badge">Runs locally in browser</span>
+            </div>
+            <p class="small muted">
+              Your API key is saved only in your browser's <code>localStorage</code> and sent directly to Google's Gemini API—never to any third-party server.
+            </p>
+            <div class="api-key-row">
+              <input id="gemini-key-input" type="password" placeholder="Paste Gemini API key (optional)..." aria-label="Gemini API Key" />
+              <button id="save-key-btn" class="btn btn-secondary btn-sm" type="button">Save Key</button>
+            </div>
+
+            <div class="coach-quick-actions">
+              <button class="btn btn-ghost btn-xs coach-preset" data-preset="briefing" type="button">Run Today's Session</button>
+              <button class="btn btn-ghost btn-xs coach-preset" data-preset="critique" type="button">Critique My Gym Draft</button>
+              <button class="btn btn-ghost btn-xs coach-preset" data-preset="debate" type="button">Challenge Me to a Debate</button>
+            </div>
+
+            <textarea id="coach-user-input" rows="4" placeholder="Ask your coach anything—e.g. 'Give me today's 15-minute briefing and quiz me on 2 words' or paste a paragraph to elevate..."></textarea>
+            <div class="composer-footer">
+              <span id="coach-status" class="small muted">Ready when you add a key, or copy the prompt on the left.</span>
+              <button id="run-coach-btn" class="btn btn-primary btn-sm" type="button">Send to Coach</button>
+            </div>
+            <div id="coach-response" class="coach-response"></div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>
+        Built for daily intellectual compounding · All progress saved locally in your browser ·
+        <button id="reset-progress-btn" class="link-btn" type="button">Reset local data</button>
+      </p>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
