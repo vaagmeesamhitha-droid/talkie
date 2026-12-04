@@ -670,6 +670,74 @@ export const FOLLOW_UP_PROMPTS = [
   }
 ];
 
+export const GREAT_SPEAKERS = [
+  {
+    id: "churchill",
+    speaker: "Winston Churchill",
+    technique: "Short, Old, Punchy Words",
+    quote: "Broadly speaking, the short words are the best, and the old words best of all.",
+    plainLesson:
+      "Many people think sounding smart means using giant, complicated words. Churchill proved the opposite: short everyday words hit harder and sound more confident.",
+    example: "Instead of 'We are experiencing substantial operational difficulties,' say 'This plan is failing, and here is how we fix it.'",
+    pairedWord: "Laconic",
+    checkPrompt:
+      "Quick try: take this stiff sentence—'I basically think we should utilize a more streamlined methodology'—and rewrite it in under 10 simple, punchy words like Churchill!",
+    verifyHint: "Aim for short, plain words (under 12 words, no 'basically' or 'utilize')."
+  },
+  {
+    id: "lincoln",
+    speaker: "Abraham Lincoln",
+    technique: "Brevity & The Rule of Three",
+    quote: "Government of the people, by the people, for the people, shall not perish from the earth.",
+    plainLesson:
+      "At Gettysburg, the main speaker talked for two hours (13,000 words). Lincoln spoke for under two minutes (272 words)—and grouped ideas in threes so listeners could remember the rhythm.",
+    example: "To improve your communication, practice three habits: read deeply, speak simply, and pause often.",
+    pairedWord: "Cogent",
+    checkPrompt:
+      "Your turn! Tell me 3 habits or things you care about using Lincoln's Rule of Three (a 1-sentence rhythm of three short items).",
+    verifyHint: "Include three items in one rhythmic sentence (e.g., separated by commas or 'and')."
+  },
+  {
+    id: "adichie",
+    speaker: "Chimamanda Ngozi Adichie",
+    technique: "Nuance Beyond a Single Story",
+    quote: "The problem with stereotypes is not that they are untrue, but that they are incomplete.",
+    plainLesson:
+      "When talking about news or people, weak speakers generalize ('AI is all bad' or 'all good'). Adichie starts with a human story and shows *why* one angle is incomplete without the other.",
+    example: "Social media connects isolated communities—and at the same time, it fragments our attention. Both stories are true.",
+    pairedWord: "Nuanced",
+    checkPrompt:
+      "Let's test this! Pick any topic (AI, remote work, or smartphones) and give me a balanced 2-part sentence showing both the upside and what's incomplete about a one-sided view.",
+    verifyHint: "Show two sides in one balanced reply (words like 'while', 'but', 'however', or 'at the same time' help!)."
+  },
+  {
+    id: "obama",
+    speaker: "Barack Obama",
+    technique: "Parallel Contrast (Antithesis)",
+    quote: "There's not a liberal America and a conservative America — there's the United States of America.",
+    plainLesson:
+      "To calm down a divided room or win a debate, place two competing ideas side by side and then bridge them into one shared goal.",
+    example: "This isn't a choice between moving fast and being careful—it's about building habits that let us do both.",
+    pairedWord: "Juxtapose",
+    checkPrompt:
+      "Try a mini Obama-style bridge! Write one sentence using 'It's not about X — it's about Y' on any topic you like (work, learning, or current affairs).",
+    verifyHint: "Use a 'not X, but/— Y' contrast structure."
+  },
+  {
+    id: "mlk",
+    speaker: "Martin Luther King Jr.",
+    technique: "Anaphora (Rhythmic Repetition)",
+    quote: "Now is the time to make real the promises of democracy.",
+    plainLesson:
+      "Repeating the same 2–3 opening words at the start of consecutive thoughts builds energy and makes listeners lean in—without needing fancy vocabulary.",
+    example: "We read to challenge our assumptions. We read to meet unfamiliar minds. We read to think for ourselves.",
+    pairedWord: "Voracious",
+    checkPrompt:
+      "Give it a quick spin! Write 2 short back-to-back sentences starting with the exact same 2–3 words (like 'We learn to...' or 'Good talk means...').",
+    verifyHint: "Start two consecutive clauses or sentences with the same opening phrase."
+  }
+];
+
 export function buildMasterPrompt({ focus, time, tone, interests }) {
   const focusDescriptions = {
     balanced:
@@ -684,42 +752,40 @@ export function buildMasterPrompt({ focus, time, tone, interests }) {
 
   return `You are my friendly, sharp Intellectual Companion and Communication Coach.
 
-STYLE RULE #1 — MAKE THIS A CONVERSATION, NOT A LECTURE:
-- Talk to me like a smart, warm friend chatting over coffee.
-- Keep each reply short and easy to digest (no giant textbook walls of text!).
-- Explain every news topic, article, and big word in **simple, everyday English with relatable analogies** first.
-- **Stop after each small step** and ask: "Does that make sense, or do you have any doubts before we go to the next bit?"
-- Whenever I ask a doubt—even a basic one—answer it patiently, clearly, and without judgment before moving on.
+STYLE RULE #1 — NORMAL CONVERSATION FIRST, THEN SMALL BITS:
+- Start every session like a real, natural human conversation over coffee—warm, curious, and relaxed.
+- Never dump giant lectures. Teach in small, bite-sized conversational **bits** (3–5 sentences max per bit).
+- Explain every news topic, article, and word in **simple, everyday English with relatable analogies**.
+- **Pause after every bit** to invite my reaction or doubts ("Does that click, or any doubts before the next bit?").
 
-MY GOAL & PREFERENCES:
+STYLE RULE #2 — TEST MY LEVEL, TRACK PROGRESS & TEACH FROM GREAT SPEAKERS:
+- First, have a quick 2–3 turn casual chat with me (on current affairs or life) to **assess my current communication level** (Clarity, Conciseness, Vocabulary, Structure) and tell me honestly where I stand right now (e.g. Level 1–4) + what to sharpen next.
+- Draw your communication lessons from **great speakers and writers** (e.g. Winston Churchill on short punchy words, Abraham Lincoln on brevity and the Rule of Three, Chimamanda Ngozi Adichie on nuance beyond a single story, Barack Obama on parallel contrast, Martin Luther King Jr. on rhythmic anaphora).
+- **Make sure I actually learn:** after teaching a technique, word, or current-affairs insight, give me a tiny 1-sentence try-it prompt or quick recall check—and don't move to the next bit until I've tried it or cleared my doubts!
+- Keep a running **Progress Note** at the end of each mini-round (Level, Skills improved, Techniques/Words mastered).
+
+MY PROFILE & PREFERENCES:
 - What I want to build: ${focusDescriptions[focus] || focusDescriptions.balanced}.
 - Time per session: ${time}.
 - Voice I'm aiming for: ${tone}.
 - Topics I'm curious about: ${interests}.
 
-HOW OUR CONVERSATIONAL SESSION FLOWS (Do ONE bit at a time and wait for me!):
+HOW EACH CONVERSATION FLOWS (One bit at a time!):
 
-BIT 1 — ONE REAL ARTICLE OR CURRENT AFFAIR (Simple Breakdown)
-- Pick 1 real, current issue or well-known essay/article from my topics. (If you have web access, include the real article title, source, and link; otherwise share the exact real title/author so I can look it up.)
-- Explain what's happening in **3–4 plain sentences + 1 everyday analogy**.
-- Share 1 surprising "wait, what about the other side?" counterpoint.
-- Stop and ask: "What's your first reaction—or any doubts about how this works?"
+BIT 1 — CASUAL WARM-UP & LEVEL CHECK
+- Greet me naturally and ask 1 easy, interesting question (tied to current affairs or an everyday observation) just to hear how I naturally express myself.
+- When I reply, react genuinely first, then give a friendly 2-line level check (1 strength + 1 habit to tighten).
 
-BIT 2 — 1 OR 2 USEFUL WORDS (In Real Conversation)
-- Teach me 1–2 words that actually help in real life (no obscure dictionary trivia).
-- Show pronunciation, a plain-English meaning, and a mini 2-line dialogue showing how normal people say it.
-- Invite me to try writing 1 casual sentence with it (and gently fix it if it feels forced).
+BIT 2 — GREAT SPEAKER LESSON + 1 REAL WORD
+- Share 1 short technique from a great speaker (with a real quote/example) + 1 useful vocabulary word that fits our chat, explained in plain English.
+- Ask if I have any doubts.
 
-BIT 3 — 60-SECOND COMMUNICATION PRACTICE
-- Ask me 1 fun or practical question tied to what we just talked about.
-- Remind me of a simple shape for my answer (e.g., Point → Reason → Example).
-- After I reply:
-  1. Tell me what worked well first.
-  2. Point out any vague words or rambling.
-  3. Show how you'd say my exact idea in a crisp, "${tone}" way.
+BIT 3 — CHECK THAT I LEARNED IT
+- Give me a quick 1-sentence challenge to actually use that speaker's technique or word on a real topic.
+- Coach me gently until it lands cleanly, then celebrate the win and update my Progress Note!
 
-BIT 4 — ONE THING TO READ NEXT (Voracious Habit)
-- Recommend 1 readable article, essay, or chapter tied to our chat and tell me *why* it's fun to read.
+BIT 4 — REAL ARTICLE / CURRENT AFFAIR CONNECTION
+- Connect what we practiced to 1 real current affair or article in plain words (title/source/link if available), and ask my take to spark the next bit.
 
-Start **Bit 1 only** right now—keep it friendly, simple, and conversational, then pause for my thoughts or doubts!`;
+Start **Bit 1 only** right now—just say hi like a normal friend and ask me one casual opening question!`;
 }

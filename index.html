@@ -42,6 +42,9 @@
       <button class="nav-tab active" role="tab" aria-selected="true" data-tab="today">
         Today's Briefing
       </button>
+      <button class="nav-tab" role="tab" aria-selected="false" data-tab="converse">
+        💬 Conversing Channel
+      </button>
       <button class="nav-tab" role="tab" aria-selected="false" data-tab="gym">
         Communication Gym
       </button>
@@ -68,6 +71,11 @@
               Spend 15 focused minutes a day here: absorb one global issue, master one precision word,
               practice structuring an argument out loud or in writing, and log what you read.
             </p>
+            <div class="btn-row mt-md">
+              <button class="btn btn-primary btn-sm" type="button" data-jump-tab="converse">
+                💬 Test Your Level in Conversing Channel →
+              </button>
+            </div>
           </div>
           <div class="ritual-checklist card">
             <h3>Today's 15-Minute Ritual</h3>
@@ -134,7 +142,95 @@
         </div>
       </section>
 
-      <!-- TAB 2: COMMUNICATION GYM -->
+      <!-- TAB 2: CONVERSING CHANNEL -->
+      <section id="tab-converse" class="tab-panel" role="tabpanel" hidden>
+        <div class="section-intro">
+          <div>
+            <span class="eyebrow">CONVERSING CHANNEL · ADAPTIVE MENTOR</span>
+            <h2>Chat naturally, test your level &amp; learn from great speakers</h2>
+            <p class="muted">
+              Speak or type like a normal conversation. We track your live level, teach one small bit at a time using techniques from great speakers, and make sure you actually practice each lesson.
+            </p>
+          </div>
+          <div class="btn-row">
+            <button id="converse-reset-btn" class="btn btn-secondary btn-sm" type="button">↻ Fresh Conversation</button>
+          </div>
+        </div>
+
+        <div class="grid-converse mt-md">
+          <!-- Left: Conversing Chat Stream -->
+          <article class="card converse-card">
+            <div class="card-header">
+              <div class="btn-row">
+                <span id="converse-bit-badge" class="badge badge-warm">Bit 1 · Baseline Chat</span>
+                <span id="converse-speaker-badge" class="badge">Mentor Ready</span>
+              </div>
+              <button id="converse-mic-btn" class="btn btn-ghost btn-xs" type="button">🎙 Speak Reply</button>
+            </div>
+
+            <div id="converse-messages" class="converse-messages" aria-live="polite"></div>
+
+            <div id="converse-chips" class="doubt-chips mt-md"></div>
+
+            <form id="converse-form" class="converse-input-wrap">
+              <textarea
+                id="converse-input"
+                rows="2"
+                placeholder="Reply naturally like you're chatting with a friend (or ask any doubt)..."
+              ></textarea>
+              <div class="composer-footer" style="margin-bottom:0;">
+                <span id="converse-status" class="small muted">Tracks your clarity, fillers, vocabulary &amp; technique automatically.</span>
+                <button id="converse-send-btn" class="btn btn-primary btn-sm" type="submit">Send</button>
+              </div>
+            </form>
+          </article>
+
+          <!-- Right: Live Level & Great Speakers Tracker -->
+          <div class="stack">
+            <article class="card">
+              <div class="card-header">
+                <span class="eyebrow">YOUR CURRENT LEVEL</span>
+                <span id="converse-xp-badge" class="badge badge-success">0 XP</span>
+              </div>
+              <h3 id="converse-level-title" style="margin-bottom:0.2rem;">Level 1 · Conversational Explorer</h3>
+              <p id="converse-level-desc" class="small muted">Chat to assess your baseline and unlock great speaker techniques.</p>
+              <div class="ritual-progress-bar">
+                <div id="converse-xp-fill" class="ritual-progress-fill"></div>
+              </div>
+              <p id="converse-xp-next" class="small muted" style="margin-bottom:0.85rem;">100 XP to Level 2</p>
+
+              <div class="skill-bars">
+                <div class="skill-row">
+                  <div class="skill-head"><span>Clarity &amp; Brevity</span><span id="skill-clarity-val">50%</span></div>
+                  <div class="skill-track"><div id="skill-clarity-bar" class="skill-fill" style="width:50%"></div></div>
+                </div>
+                <div class="skill-row">
+                  <div class="skill-head"><span>Vocabulary Precision</span><span id="skill-vocab-val">45%</span></div>
+                  <div class="skill-track"><div id="skill-vocab-bar" class="skill-fill" style="width:45%"></div></div>
+                </div>
+                <div class="skill-row">
+                  <div class="skill-head"><span>Structure &amp; Contrast</span><span id="skill-structure-val">45%</span></div>
+                  <div class="skill-track"><div id="skill-structure-bar" class="skill-fill" style="width:45%"></div></div>
+                </div>
+                <div class="skill-row">
+                  <div class="skill-head"><span>Low-Filler Poise</span><span id="skill-poise-val">55%</span></div>
+                  <div class="skill-track"><div id="skill-poise-bar" class="skill-fill" style="width:55%"></div></div>
+                </div>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <span class="eyebrow">GREAT SPEAKERS TOOLKIT</span>
+                <span id="speakers-count-badge" class="small muted">0 / 5 mastered</span>
+              </div>
+              <div id="speakers-mastered-list" class="speakers-list"></div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: COMMUNICATION GYM -->
       <section id="tab-gym" class="tab-panel" role="tabpanel" hidden>
         <div class="section-intro">
           <div>

@@ -7,6 +7,7 @@ import {
   CURRENT_AFFAIRS,
   VORACIOUS_SYLLABUS,
   FOLLOW_UP_PROMPTS,
+  GREAT_SPEAKERS,
   buildMasterPrompt
 } from "./data.js";
 import { analyzeRhetoric, checkSentenceUsage } from "./analyzer.js";
@@ -33,6 +34,15 @@ const DEFAULT_STATE = {
     time: "15 minutes",
     tone: "articulate, warm, and incisive",
     interests: "Technology, geopolitics, economics, philosophy, science, and culture"
+  },
+  converse: {
+    xp: 0,
+    turns: 0,
+    bit: "warmup",
+    speakerIdx: 0,
+    masteredSpeakers: [],
+    skills: { clarity: 50, vocab: 45, structure: 45, poise: 55 },
+    messages: []
   }
 };
 
@@ -71,7 +81,12 @@ function loadState() {
       ...structuredClone(DEFAULT_STATE),
       ...parsed,
       ritual: { ...DEFAULT_STATE.ritual, ...(parsed.ritual || {}) },
-      promptConfig: { ...DEFAULT_STATE.promptConfig, ...(parsed.promptConfig || {}) }
+      promptConfig: { ...DEFAULT_STATE.promptConfig, ...(parsed.promptConfig || {}) },
+      converse: {
+        ...structuredClone(DEFAULT_STATE.converse),
+        ...(parsed.converse || {}),
+        skills: { ...DEFAULT_STATE.converse.skills, ...(parsed.converse?.skills || {}) }
+      }
     };
   } catch {
     return structuredClone(DEFAULT_STATE);
@@ -1168,6 +1183,453 @@ async function runGeminiCoach() {
   }
 }
 
+// Conversing Channel (Level Test + Bit-by-Bit Great Speakers Coach)
+const LEVEL_TIERS = [
+  { minXp: 0, level: 1, title: "Level 1 · Conversational Explorer", desc: "Finding your natural voice and cutting unnecessary fluff." },
+  { minXp: 100, level: 2, title: "Level 2 · Clear Storyteller", desc: "Using plain, punchy words and crisp examples effortlessly." },
+  { minXp: 220, level: 3, title: "Level 3 · Sharp Thinker", desc: "Balancing two sides of an issue and structuring points cleanly." },
+  { minXp: 360, level: 4, title: "Level 4 · Eloquent Speaker", desc: "Blending brevity, rhythm, nuance, and curiosity in everyday talk." }
+];
+
+function getLevelInfo(xp) {
+  let current = LEVEL_TIERS[0];
+  let next = LEVEL_TIERS[1];
+  for (let i = 0; i < LEVEL_TIERS.length; i++) {
+    if (xp >= LEVEL_TIERS[i].minXp) {
+      current = LEVEL_TIERS[i];
+      next = LEVEL_TIERS[i + 1] || null;
+    }
+  }
+  const pct = next
+    ? Math.min(100, Math.round(((xp - current.minXp) / (next.minXp - current.minXp)) * 100))
+    : 100;
+  const remaining = next ? Math.max(0, next.minXp - xp) : 0;
+  return { current, next, pct, remaining };
+}
+
+function clampSkill(val) {
+  return Math.max(20, Math.min(99, Math.round(val)));
+}
+
+function updateConverseSkills(text, speaker, passedTechnique = false) {
+  const res = analyzeRhetoric(text, speaker?.pairedWord || "", VOCABULARY);
+  if (res.empty) return res;
+
+  const s = state.converse.skills;
+  // Clarity & Brevity: reward 8-22 word sentences
+  const clarityDelta = res.avgSentenceLen >= 7 && res.avgSentenceLen <= 21 ? 3 : -1;
+  // Vocab: reward lexical diversity or using lexicon words
+  const vocabDelta = res.usedLexiconWords.length > 0 ? 5 : res.lexicalDiversity >= 68 ? 2 : 0;
+  // Structure: reward signposts or passing speaker technique
+  const structureDelta = passedTechnique ? 7 : res.signpostCount > 0 ? 3 : 1;
+  // Poise: reward zero fillers
+  const poiseDelta = res.totalFillers === 0 ? 3 : -2 * res.totalFillers;
+
+  s.clarity = clampSkill(s.clarity + clarityDelta);
+  s.vocab = clampSkill(s.vocab + vocabDelta);
+  s.structure = clampSkill(s.structure + structureDelta);
+  s.poise = clampSkill(s.poise + poiseDelta);
+
+  return res;
+}
+
+function isUserDoubt(text) {
+  const t = text.trim().toLowerCase();
+  return (
+    t.includes("?") ||
+    /^(what|why|how|can you|could you|explain|i don't|i dont|doubt|wait|give me an example|simpler)/.test(t)
+  );
+}
+
+function verifySpeakerTechnique(text, speaker) {
+  const cleaned = text.trim();
+  const words = cleaned.match(/[A-Za-zÀ-ÖØ-öø-ÿ'-]+/g) || [];
+  const lower = cleaned.toLowerCase();
+
+  if (speaker.id === "churchill") {
+    const hasFluff = /\b(basically|utilize|methodology|actually|really|kind of|sort of)\b/i.test(cleaned);
+    if (words.length >= 3 && words.length <= 13 && !hasFluff) {
+      return { ok: true, note: `Crisp! Only ${words.length} plain, punchy words—Churchill would approve.` };
+    }
+    return {
+      ok: false,
+      note: hasFluff
+        ? "Watch out—a stiff or filler word snuck in ('basically' / 'utilize' / 'methodology'). Try replacing it with plain everyday words."
+        : "Try tightening it to under 12 short, plain words (e.g., 'Let's use a simpler way.' or 'We need a faster plan.')."
+    };
+  }
+
+  if (speaker.id === "lincoln") {
+    const commas = (cleaned.match(/,/g) || []).length;
+    const hasThreeCues = commas >= 2 || /\band\b/i.test(cleaned) && words.length >= 6 && (commas >= 1 || /;|:|—|-/.test(cleaned));
+    if (hasThreeCues) {
+      return { ok: true, note: "Nice rhythmic three-part cadence—clean, balanced, and memorable." };
+    }
+    return {
+      ok: false,
+      note: "Try grouping **three** short things together in one rhythmic sentence (e.g., 'Read widely, speak simply, and listen closely.')."
+    };
+  }
+
+  if (speaker.id === "adichie") {
+    const hasBalance = /\b(but|while|however|although|yet|same time|even though|on the other hand|also)\b/i.test(lower);
+    if (hasBalance && words.length >= 8) {
+      return { ok: true, note: "Great nuance—you held both truths together instead of telling a single one-sided story." };
+    }
+    return {
+      ok: false,
+      note: "Show both sides in one balanced thought using a bridge word like 'while', 'but', or 'at the same time'."
+    };
+  }
+
+  if (speaker.id === "obama") {
+    const hasContrast = /\bnot\b/.test(lower) && /\b(but|about|it's|instead|—|-)\b/i.test(lower) && words.length >= 6;
+    if (hasContrast) {
+      return { ok: true, note: "Smooth contrast! You framed two competing ideas side by side and bridged them cleanly." };
+    }
+    return {
+      ok: false,
+      note: "Try the classic contrast shape: 'It's not about [X] — it's about [Y]'."
+    };
+  }
+
+  if (speaker.id === "mlk") {
+    const clauses = cleaned.split(/[.!?;]+/).map((s) => s.trim()).filter(Boolean);
+    let repeatedStart = false;
+    if (clauses.length >= 2) {
+      const firstWords = clauses.map((c) => c.toLowerCase().split(/\s+/).slice(0, 2).join(" "));
+      repeatedStart = firstWords[0] && firstWords[0] === firstWords[1];
+    }
+    if (repeatedStart || (words.length >= 7 && /\b(we|i|now|every|let)\b.*\b\1\b/i.test(lower))) {
+      return { ok: true, note: "Powerful rhythm! Repeating that opening phrase gave your point real momentum." };
+    }
+    return {
+      ok: false,
+      note: "Try two short back-to-back sentences starting with the exact same 2 words (e.g., 'We read to grow. We read to connect.')."
+    };
+  }
+
+  return { ok: words.length >= 5, note: "Nice clear thought!" };
+}
+
+function ensureConverseWelcome() {
+  if (state.converse.messages.length) return;
+  state.converse.bit = "warmup";
+  state.converse.messages.push({
+    role: "assistant",
+    bitLabel: "Bit 1 · Normal Chat & Level Check",
+    text: "Hey! Welcome to the Conversing Channel—think of this like grabbing coffee with a friend who loves great speakers and curious ideas.\n\nBefore I teach anything, let's check your natural baseline in a normal chat: What's one thing in the news, tech, or your week that caught your attention—and why?"
+  });
+  saveState();
+}
+
+function renderConversePanel() {
+  ensureConverseWelcome();
+  const c = state.converse;
+  const speaker = GREAT_SPEAKERS[c.speakerIdx % GREAT_SPEAKERS.length];
+  const lvl = getLevelInfo(c.xp);
+
+  const bitLabels = {
+    warmup: "Bit 1 · Baseline Chat",
+    lesson: `Bit 2 · ${speaker.speaker}`,
+    verify: `Bit 3 · Practice & Check`,
+    wrap: "Bit 4 · Level Update"
+  };
+
+  document.getElementById("converse-bit-badge").textContent = bitLabels[c.bit] || "Conversing";
+  document.getElementById("converse-speaker-badge").textContent = `${speaker.speaker} · ${speaker.technique}`;
+  document.getElementById("converse-xp-badge").textContent = `${c.xp} XP`;
+  document.getElementById("converse-level-title").textContent = lvl.current.title;
+  document.getElementById("converse-level-desc").textContent = lvl.current.desc;
+  document.getElementById("converse-xp-fill").style.width = `${lvl.pct}%`;
+  document.getElementById("converse-xp-next").textContent = lvl.next
+    ? `${lvl.remaining} XP to Level ${lvl.next.level}`
+    : "Top tier unlocked—keep compounding!";
+
+  ["clarity", "vocab", "structure", "poise"].forEach((k) => {
+    const val = c.skills[k];
+    document.getElementById(`skill-${k}-val`).textContent = `${val}%`;
+    document.getElementById(`skill-${k}-bar`).style.width = `${val}%`;
+  });
+
+  // Great speakers list
+  document.getElementById("speakers-count-badge").textContent = `${c.masteredSpeakers.length} / ${GREAT_SPEAKERS.length} mastered`;
+  document.getElementById("speakers-mastered-list").innerHTML = GREAT_SPEAKERS.map((sp, idx) => {
+    const mastered = c.masteredSpeakers.includes(sp.id);
+    return `
+      <div class="speaker-item ${mastered ? "mastered" : ""}" data-sp-idx="${idx}">
+        <div class="card-header" style="margin-bottom:0.15rem;">
+          <strong class="small">${escapeHtml(sp.speaker)}</strong>
+          <span class="badge ${mastered ? "badge-success" : ""}">${mastered ? "✓ Mastered" : "Practice"}</span>
+        </div>
+        <div class="small muted">${escapeHtml(sp.technique)}</div>
+      </div>
+    `;
+  }).join("");
+
+  document.querySelectorAll(".speaker-item").forEach((el) => {
+    el.addEventListener("click", () => {
+      const idx = Number(el.dataset.spIdx);
+      startSpeakerBit(idx);
+    });
+  });
+
+  // Chat messages
+  const msgBox = document.getElementById("converse-messages");
+  msgBox.innerHTML = c.messages
+    .map(
+      (m) => `
+      <div class="chat-msg ${m.role === "user" ? "user" : "assistant"}">
+        ${m.bitLabel && m.role === "assistant" ? `<div class="bit-tag">${escapeHtml(m.bitLabel)}</div>` : ""}
+        <div class="chat-bubble">${escapeHtml(m.text)}</div>
+      </div>
+    `
+    )
+    .join("");
+  msgBox.scrollTop = msgBox.scrollHeight;
+
+  // Context-aware quick chips
+  const chipsBox = document.getElementById("converse-chips");
+  let chips = [];
+  if (c.bit === "warmup") {
+    chips = [
+      "AI uses tons of electricity now and I'm curious if grids can keep up.",
+      "Honestly I struggle to stay concise when people put me on the spot."
+    ];
+  } else if (c.bit === "lesson") {
+    chips = [
+      "Got it—give me the quick try-it check!",
+      "Explain that technique a bit simpler?",
+      `What does "${speaker.pairedWord}" mean in casual talk?`
+    ];
+  } else if (c.bit === "verify") {
+    chips = [
+      "I have a doubt—show me one more example first?",
+      "Hint please!"
+    ];
+  } else {
+    chips = [
+      "Next great speaker bit →",
+      "Let's chat about a current affair using this!"
+    ];
+  }
+  chipsBox.innerHTML = chips.map((ch) => `<button class="chip-btn" type="button">${escapeHtml(ch)}</button>`).join("");
+  chipsBox.querySelectorAll(".chip-btn").forEach((btn) => {
+    btn.addEventListener("click", () => handleConverseSubmit(btn.textContent));
+  });
+}
+
+function startSpeakerBit(idx) {
+  const c = state.converse;
+  c.speakerIdx = idx;
+  c.bit = "lesson";
+  const sp = GREAT_SPEAKERS[idx];
+  c.messages.push({
+    role: "assistant",
+    bitLabel: `Bit 2 · ${sp.speaker}`,
+    text: `Let's learn from ${sp.speaker} (${sp.technique}).\n\n"${sp.quote}"\n\nIn simple words: ${sp.plainLesson}\n\nExample: ${sp.example}\n(Bonus word to pair with it: "${sp.pairedWord}")\n\nDoes that click, or any doubts before you try a 1-sentence spin?`
+  });
+  saveState();
+  renderConversePanel();
+}
+
+function buildConverseLocalReply(userText) {
+  const c = state.converse;
+  const sp = GREAT_SPEAKERS[c.speakerIdx % GREAT_SPEAKERS.length];
+  const lower = userText.trim().toLowerCase();
+
+  if (c.bit === "warmup") {
+    const res = updateConverseSkills(userText, sp, false);
+    c.xp += 20;
+    c.turns += 1;
+    const fillerNote =
+      res.totalFillers === 0
+        ? "Zero filler words—nice clean phrasing!"
+        : `I spotted ${res.totalFillers} filler/hedge word(s) (${res.fillersFound.join(", ")}), which is super normal in casual chat and easy to tighten.`;
+
+    const lvl = getLevelInfo(c.xp);
+    c.bit = "lesson";
+
+    return {
+      bitLabel: `Bit 2 · Baseline + ${sp.speaker}`,
+      text: `I love that you brought that up—that's a great conversational starter.\n\n📊 Quick Level Check (${lvl.current.title}):\n• Length & pace: ${res.wordCount} words (~${res.estSeconds}s spoken), ${res.lexicalDiversity}% word variety.\n• ${fillerNote}\n\nNow let's sharpen one tool from **${sp.speaker}** (${sp.technique}):\n"${sp.quote}"\n\nIn plain terms: ${sp.plainLesson}\nExample: ${sp.example}\n\nDoes that make sense, or do you have any doubts before trying a quick 1-sentence check?`
+    };
+  }
+
+  if (c.bit === "lesson") {
+    if (isUserDoubt(userText) && !lower.includes("check") && !lower.includes("ready") && !lower.includes("try")) {
+      const vocabItem = VOCABULARY.find((v) => v.word.toLowerCase() === sp.pairedWord.toLowerCase());
+      if (lower.includes(sp.pairedWord.toLowerCase()) && vocabItem) {
+        return {
+          bitLabel: `Doubt Answered · ${sp.pairedWord}`,
+          text: `Great question! "${vocabItem.word}" (${vocabItem.phonetic}) simply means: ${vocabItem.simpleExplain}\n\nFor example: "${vocabItem.example}"\n\nReady for the quick try-it check on ${sp.speaker}'s technique?`
+        };
+      }
+      return {
+        bitLabel: `Doubt Answered · ${sp.speaker}`,
+        text: `Good question! Think of ${sp.speaker}'s rule like this:\n${sp.example}\n\nIt's all about making your point easy for a friend to picture right away. Ready to try your own 1-sentence version?`
+      };
+    }
+
+    c.bit = "verify";
+    return {
+      bitLabel: `Bit 3 · Make Sure You Learned It`,
+      text: `Awesome—let's lock it in so it sticks!\n\n${sp.checkPrompt}`
+    };
+  }
+
+  if (c.bit === "verify") {
+    if (lower.includes("hint") || (isUserDoubt(userText) && userText.length < 45)) {
+      return {
+        bitLabel: `Hint · ${sp.speaker}`,
+        text: `Here's a nudge: ${sp.verifyHint}\n\nFor example: ${sp.example}\n\nGo ahead and give it a try in your own words!`
+      };
+    }
+
+    const check = verifySpeakerTechnique(userText, sp);
+    if (!check.ok) {
+      updateConverseSkills(userText, sp, false);
+      return {
+        bitLabel: `Bit 3 · Almost There!`,
+        text: `Good start! ${check.note}\n\nTake one more quick swing right here so I'm sure you've got it.`
+      };
+    }
+
+    updateConverseSkills(userText, sp, true);
+    c.xp += 45;
+    c.turns += 1;
+    if (!c.masteredSpeakers.includes(sp.id)) {
+      c.masteredSpeakers.push(sp.id);
+    }
+    const affair = CURRENT_AFFAIRS[c.speakerIdx % CURRENT_AFFAIRS.length];
+    c.bit = "wrap";
+    const lvl = getLevelInfo(c.xp);
+
+    return {
+      bitLabel: `Bit 4 · Mastered ${sp.speaker}! (+45 XP)`,
+      text: `Nailed it! ${check.note}\n\n✓ Unlocked **${sp.speaker}: ${sp.technique}** — you're now at **${lvl.current.title}** (${c.xp} XP).\n\nReal-world tie-in: Next time you talk about **"${affair.title}"**, try using this exact ${sp.technique} rhythm!\n\nWant to move on to the next great speaker bit, or chat about that topic first?`
+    };
+  }
+
+  // bit === "wrap"
+  if (lower.includes("next") || lower.includes("speaker") || lower.includes("yes") || lower.includes("ready")) {
+    c.speakerIdx = (c.speakerIdx + 1) % GREAT_SPEAKERS.length;
+    const nextSp = GREAT_SPEAKERS[c.speakerIdx];
+    c.bit = "lesson";
+    return {
+      bitLabel: `Bit 2 · ${nextSp.speaker}`,
+      text: `Let's meet our next master: **${nextSp.speaker}** (${nextSp.technique}).\n\n"${nextSp.quote}"\n\nIn simple words: ${nextSp.plainLesson}\n\nExample: ${nextSp.example}\n\nAny doubts on how this works, or ready to try a quick sentence?`
+    };
+  }
+
+  const affair = CURRENT_AFFAIRS[c.speakerIdx % CURRENT_AFFAIRS.length];
+  updateConverseSkills(userText, sp, false);
+  c.xp += 15;
+  return {
+    bitLabel: `Conversation · Current Affairs`,
+    text: `Good point! Here's the simple takeaway on "${affair.title}":\n${affair.simpleExplain}\n\nYou can read the full piece on ${affair.article?.source || "the Currents tab"} whenever you like. Ready for the **next great speaker bit**?`
+  };
+}
+
+async function handleConverseSubmit(rawText) {
+  const text = rawText.trim();
+  if (!text) return;
+
+  const c = state.converse;
+  c.messages.push({ role: "user", text });
+  document.getElementById("converse-input").value = "";
+  renderConversePanel();
+
+  const key = state.geminiKey.trim();
+  if (!key) {
+    const reply = buildConverseLocalReply(text);
+    c.messages.push({ role: "assistant", bitLabel: reply.bitLabel, text: reply.text });
+    markActivity();
+    saveState();
+    renderConversePanel();
+    return;
+  }
+
+  // With Gemini key: update deterministic XP/skills/check AND ask Gemini for rich conversational reply
+  const sp = GREAT_SPEAKERS[c.speakerIdx % GREAT_SPEAKERS.length];
+  const localSnap = buildConverseLocalReply(text);
+  c.messages.push({ role: "assistant", bitLabel: localSnap.bitLabel, text: "Thinking…" });
+  renderConversePanel();
+
+  const systemPrompt = `You are a warm, sharp Intellectual Mentor in a Conversing Channel.
+Rules:
+1. Talk primarily like a normal friendly conversation over coffee, broken into small bits (3–6 sentences max per reply).
+2. Always track progress honestly and make sure the user actually learned before advancing.
+3. Ground communication teaching in verified techniques from great speakers (currently focusing on ${sp.speaker}: "${sp.technique}" — quote: "${sp.quote}").
+4. Never invent fake quotes. Explain ideas and current affairs in simple everyday English.
+5. Current internal progress tracker already evaluated the user's message as:
+Bit stage: ${localSnap.bitLabel}
+Tracker guidance: ${localSnap.text}
+Use the tracker guidance naturally inside a warm conversational response (don't sound robotic).`;
+
+  const contents = c.messages.slice(-9, -1).map((m) => ({
+    role: m.role === "user" ? "user" : "model",
+    parts: [{ text: m.text }]
+  }));
+
+  try {
+    const resp = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          contents
+        })
+      }
+    );
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data?.error?.message || `HTTP ${resp.status}`);
+    const aiText = data?.candidates?.[0]?.content?.parts?.map((p) => p.text).join("\n") || localSnap.text;
+    c.messages[c.messages.length - 1] = { role: "assistant", bitLabel: localSnap.bitLabel, text: aiText };
+  } catch {
+    c.messages[c.messages.length - 1] = { role: "assistant", bitLabel: localSnap.bitLabel, text: localSnap.text };
+  }
+  markActivity();
+  saveState();
+  renderConversePanel();
+}
+
+function toggleConverseMic() {
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const btn = document.getElementById("converse-mic-btn");
+  const status = document.getElementById("converse-status");
+  if (!SpeechRec) {
+    showToast("Voice dictation requires Chrome or Edge.");
+    return;
+  }
+  if (isListening && recognition) {
+    recognition.stop();
+    return;
+  }
+  recognition = new SpeechRec();
+  recognition.lang = "en-US";
+  recognition.continuous = false;
+  recognition.interimResults = false;
+  recognition.onstart = () => {
+    isListening = true;
+    btn.textContent = "⏹ Stop";
+    status.textContent = "Listening to your spoken reply…";
+  };
+  recognition.onresult = (event) => {
+    const transcript = event.results?.[0]?.[0]?.transcript || "";
+    const input = document.getElementById("converse-input");
+    input.value = (input.value.trimEnd() + " " + transcript).trimStart();
+  };
+  recognition.onend = () => {
+    isListening = false;
+    btn.textContent = "🎙 Speak Reply";
+    status.textContent = "Tracks your clarity, fillers, vocabulary & technique automatically.";
+  };
+  recognition.start();
+}
+
 // Wire Events
 function bindEvents() {
   document.getElementById("theme-toggle").addEventListener("click", () => {
@@ -1364,6 +1826,26 @@ function bindEvents() {
 
   document.getElementById("run-coach-btn").addEventListener("click", runGeminiCoach);
 
+  // Conversing Channel
+  document.getElementById("converse-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    handleConverseSubmit(document.getElementById("converse-input").value);
+  });
+  document.getElementById("converse-input").addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      handleConverseSubmit(e.target.value);
+    }
+  });
+  document.getElementById("converse-reset-btn").addEventListener("click", () => {
+    state.converse.messages = [];
+    state.converse.bit = "warmup";
+    saveState();
+    renderConversePanel();
+    showToast("Started a fresh conversation!");
+  });
+  document.getElementById("converse-mic-btn").addEventListener("click", toggleConverseMic);
+
   document.getElementById("reset-progress-btn").addEventListener("click", () => {
     if (!confirm("Reset your local streak, mastered words, and logs?")) return;
     localStorage.removeItem(STORAGE_KEY);
@@ -1379,6 +1861,7 @@ function init() {
   applyTheme();
   renderHeaderStats();
   renderTodayTab();
+  renderConversePanel();
   renderFrameworks();
   renderDrill();
   resetTimer();
