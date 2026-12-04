@@ -738,6 +738,101 @@ export const GREAT_SPEAKERS = [
   }
 ];
 
+export const WEEKLY_DEBATES = [
+  {
+    id: "ai-speed-vs-safety",
+    weekLabel: "Week 1 · Tech & Policy",
+    motion: "Governments should slow down frontier AI releases with strict pre-release rules, even if it slows innovation.",
+    forAngle: "Safety testing upfront prevents large-scale scams, grid strain, or bio/cyber risks before millions rely on a model.",
+    againstAngle: "Strict gatekeeping freezes open research, entrenches a few giant tech monopolies, and slows medical/scientific breakthroughs.",
+    targetWords: ["Pragmatic", "Nuanced", "Catalyst", "Ostensibly"],
+    starters: {
+      steelman: "Supporters of rapid AI rollout rightly point out that open competition lowers costs and accelerates medical and scientific tools.",
+      contrast: "This isn't a choice between banning innovation and ignoring risk — it's about setting clear safety floors before mass deployment.",
+      rebuttal: "Critics worry red tape will hand the lead to reckless actors, yet targeted thresholds on the largest compute runs leave startups free to experiment."
+    }
+  },
+  {
+    id: "remote-vs-office",
+    weekLabel: "Week 2 · Work & Cities",
+    motion: "Hybrid and remote work makes societies healthier overall, even if downtown offices and mentorship suffer.",
+    forAngle: "Cuts exhausting commutes, widens job access beyond expensive megacities, and gives families hours back every week.",
+    againstAngle: "Younger workers learn slower over video calls, spontaneous collaboration drops, and city transit/small businesses lose foot traffic.",
+    targetWords: ["Ameliorate", "Juxtapose", "Ubiquitous", "Salient"],
+    starters: {
+      steelman: "Office advocates make a fair point: early-career mentorship and quick hallway problem-solving are genuinely harder over scheduled video calls.",
+      contrast: "The real question isn't 'remote vs. in-person' — it's designing deliberate in-person days for mentorship while protecting deep solo work at home.",
+      rebuttal: "Some argue downtown businesses depend on daily commuters, though forcing 10-hour weekly commutes is an expensive way to subsidize lunch spots."
+    }
+  },
+  {
+    id: "attention-regulation",
+    weekLabel: "Week 3 · Culture & Media",
+    motion: "Algorithmic short-form video feeds do more harm to public attention and reading habits than good.",
+    forAngle: "Feeds optimize for outrage and 15-second dopamine loops, shrinking patience for nuance, deep reading, and calm debate.",
+    againstAngle: "Short videos democratize education, let independent creators bypass legacy gatekeepers, and reach learners who never read academic journals.",
+    targetWords: ["Ephemeral", "Zeitgeist", "Voracious", "Cogent"],
+    starters: {
+      steelman: "Defenders of short-form feeds are right that a 60-second explainer can spark curiosity in someone who would never pick up a textbook.",
+      contrast: "The issue isn't video itself — it's recommendation algorithms tuned for compulsive scrolling rather than lasting understanding.",
+      rebuttal: "Critics say adults should simply have self-control, yet comparing individual willpower against billion-dollar engagement teams ignores how asymmetric the contest is."
+    }
+  },
+  {
+    id: "industrial-resilience",
+    weekLabel: "Week 4 · Global Economy",
+    motion: "Countries are right to subsidize domestic clean tech and chips, even if it makes goods more expensive in the short term.",
+    forAngle: "Relying on a single country for 80% of batteries or chips leaves entire economies exposed during crises or trade disputes.",
+    againstAngle: "Subsidies and tariffs raise prices for families, slow climate adoption, and often reward politically connected industries.",
+    targetWords: ["Pragmatic", "Equivocal", "Trenchant", "Perspicacious"],
+    starters: {
+      steelman: "Free-trade economists make a cogent case: duplicating factories worldwide raises costs and slows down how fast clean energy gets affordable.",
+      contrast: "Efficiency isn't the only metric that matters — resilience during supply shocks is a form of national insurance.",
+      rebuttal: "Opponents fear endless protectionism, which is why subsidies work best when paired with strict sunset clauses and allied trade pools."
+    }
+  }
+];
+
+export const DEBATE_TACTICS = [
+  {
+    id: "steelman",
+    name: "Steelman Opening",
+    plain: "Start by naming the strongest truth on the *other* side. It disarms skeptics and makes you sound fair and confident.",
+    cueRegex: /\b(admittedly|fair point|rightly|opponents|supporters|while|although|even though)\b/i
+  },
+  {
+    id: "contrast",
+    name: "Parallel Contrast (Obama)",
+    plain: "Reframe a messy binary argument using 'It's not about X — it's about Y' so you look solution-focused.",
+    cueRegex: /\bnot\b.*\b(about|—|-|but rather|instead)\b/i
+  },
+  {
+    id: "rule3",
+    name: "Rule of Three (Lincoln)",
+    plain: "Group your main reasons into three crisp points ('First... Second... Third...' or three short parallel items).",
+    cueRegex: /(\bfirst\b.*\bsecond\b|.*,.*,.*\band\b)/i
+  },
+  {
+    id: "rebuttal",
+    name: "Pre-emptive Rebuttal",
+    plain: "Beat the opponent to their best objection ('Critics argue X; however, Y...') so your argument feels bulletproof.",
+    cueRegex: /\b(critics|skeptics|objection|counter|yet|however|despite)\b/i
+  }
+];
+
+export const VOCAB_SWAP_HINTS = [
+  { pattern: /\bvery important\b|\breally important\b|\bbig deal\b/i, suggestion: "salient / pivotal", why: "More exact than 'very important'." },
+  { pattern: /\beverywhere\b|\ball over the place\b/i, suggestion: "ubiquitous", why: "Clean 1-word upgrade for 'everywhere'." },
+  { pattern: /\bshort[- ]lived\b|\btemporary\b|\bquick hype\b/i, suggestion: "ephemeral", why: "Vivid contrast against lasting value." },
+  { pattern: /\bpractical\b|\brealistic\b/i, suggestion: "pragmatic", why: "Signals grounded, solution-oriented judgment." },
+  { pattern: /\bmake .* better\b|\bimprove .* problem\b|\bfix\b/i, suggestion: "ameliorate (for problems)", why: "Sharp policy verb when reducing harm." },
+  { pattern: /\bcompare\b|\bside by side\b/i, suggestion: "juxtapose", why: "Highlights contrast without lecturing." },
+  { pattern: /\bclear and convincing\b|\blogical\b|\bsolid point\b/i, suggestion: "cogent", why: "Praises tight, convincing logic." },
+  { pattern: /\bbalanced\b|\bboth sides\b/i, suggestion: "nuanced", why: "Shows maturity beyond black-and-white takes." },
+  { pattern: /\bvague\b|\bunclear\b|\bwishy[- ]washy\b/i, suggestion: "equivocal", why: "Calls out deliberate ambiguity crisply." },
+  { pattern: /\bbasically\b|\bactually\b|\bkind of\b|\bsort of\b|\breally\b/i, suggestion: "(delete hedge word)", why: "Cutting hedge words immediately makes your stance firmer." }
+];
+
 export function buildMasterPrompt({ focus, time, tone, interests }) {
   const focusDescriptions = {
     balanced:
@@ -786,6 +881,11 @@ BIT 3 — CHECK THAT I LEARNED IT
 
 BIT 4 — REAL ARTICLE / CURRENT AFFAIR CONNECTION
 - Connect what we practiced to 1 real current affair or article in plain words (title/source/link if available), and ask my take to spark the next bit.
+
+WEEKLY DEBATE MODE (Whenever I say "Weekly Debate"):
+- Pick 1 sharp debate topic and ask me for my rough **preliminary argument** first.
+- Then improve it together **one tactic at a time** (Steelman Opening → Rule of Three / Contrast → Pre-emptive Rebuttal → Better Vocabulary swaps).
+- Finally, compare my **Before vs. After** drafts with a clear score on Clarity, Persuasion, Nuance, and Vocabulary!
 
 Start **Bit 1 only** right now—just say hi like a normal friend and ask me one casual opening question!`;
 }

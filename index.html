@@ -45,6 +45,9 @@
       <button class="nav-tab" role="tab" aria-selected="false" data-tab="converse">
         💬 Conversing Channel
       </button>
+      <button class="nav-tab" role="tab" aria-selected="false" data-tab="debate">
+        ⚖️ Weekly Debate
+      </button>
       <button class="nav-tab" role="tab" aria-selected="false" data-tab="gym">
         Communication Gym
       </button>
@@ -230,7 +233,109 @@
         </div>
       </section>
 
-      <!-- TAB 3: COMMUNICATION GYM -->
+      <!-- TAB 3: WEEKLY DEBATE STUDIO -->
+      <section id="tab-debate" class="tab-panel" role="tabpanel" hidden>
+        <div class="section-intro">
+          <div>
+            <span class="eyebrow">WEEKLY DEBATE PRACTICE · 4-STEP WORKSHOP</span>
+            <h2>Draft, sharpen together &amp; analyze your argument</h2>
+            <p class="muted">
+              Pick one weekly topic, write a rough preliminary argument, upgrade it together using great speakers' tactics and sharper vocabulary, and compare your Before vs. After score.
+            </p>
+          </div>
+          <div class="btn-row">
+            <button id="debate-reset-btn" class="btn btn-ghost btn-sm" type="button">↻ New Topic / Reset Draft</button>
+          </div>
+        </div>
+
+        <!-- Step 1: Pick Topic & Stance -->
+        <article class="card">
+          <div class="card-header">
+            <span class="eyebrow">STEP 1 · PICK THIS WEEK'S TOPIC &amp; STANCE</span>
+            <select id="debate-topic-select" class="select-sm" aria-label="Select weekly debate topic"></select>
+          </div>
+
+          <div class="debate-custom-row">
+            <input id="debate-custom-motion" type="text" placeholder="Or type your own debate topic here and press Set Topic..." />
+            <button id="debate-set-custom-btn" class="btn btn-secondary btn-sm" type="button">Set Topic</button>
+          </div>
+
+          <blockquote id="debate-motion-text" class="drill-question mt-md"></blockquote>
+          <div id="debate-angles" class="grid-2 mt-md"></div>
+
+          <div class="btn-row mt-md">
+            <span class="small muted">Your stance:</span>
+            <button class="pill debate-stance-btn active" data-stance="For" type="button">For (Agree)</button>
+            <button class="pill debate-stance-btn" data-stance="Against" type="button">Against (Disagree)</button>
+            <button class="pill debate-stance-btn" data-stance="Balanced" type="button">Balanced Nuance</button>
+          </div>
+        </article>
+
+        <!-- Step 2 & Step 3: Preliminary Draft + Collaborative Refinement -->
+        <div class="grid-2 mt-lg">
+          <article class="card">
+            <div class="card-header">
+              <span class="eyebrow">STEP 2 · PRELIMINARY ARGUMENT (ROUGH DRAFT)</span>
+              <button id="debate-mic-btn" class="btn btn-ghost btn-xs" type="button">🎙 Dictate</button>
+            </div>
+            <p class="small muted">Don't worry about sounding polished yet—just get your honest first argument down in 3–6 sentences.</p>
+            <textarea
+              id="debate-prelim-input"
+              rows="7"
+              placeholder="Write your rough opening argument here...&#10;&#10;Example: I think governments should test big AI models first because..."
+            ></textarea>
+            <div class="composer-footer">
+              <span id="debate-draft-status" class="small muted">Step 2 ready</span>
+              <button id="debate-lock-draft-btn" class="btn btn-primary btn-sm" type="button">Lock Draft &amp; Start Improving →</button>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <span class="eyebrow">STEP 3 · IMPROVE TOGETHER (TACTICS &amp; VOCABULARY)</span>
+              <button id="debate-ai-assist-btn" class="btn btn-secondary btn-xs" type="button">✨ Co-Improve with AI</button>
+            </div>
+            <p class="small muted">Click any tactic below to weave it in, swap weak words for sharper vocabulary, and edit your upgraded argument:</p>
+
+            <div id="debate-tactics-box" class="tactics-grid"></div>
+            <div id="debate-vocab-swaps" class="vocab-swaps-box"></div>
+
+            <label for="debate-refined-input" class="small muted" style="display:block; margin:0.65rem 0 0.3rem;">Your Improved Argument</label>
+            <textarea
+              id="debate-refined-input"
+              rows="7"
+              placeholder="Click 'Lock Draft & Start Improving'—your draft will appear here so we can upgrade it together..."
+            ></textarea>
+            <div class="composer-footer">
+              <span id="debate-ai-status" class="small muted">Built-in tactics work offline; AI button uses Gemini key if added.</span>
+              <button id="debate-analyze-btn" class="btn btn-primary btn-sm" type="button">Run Final Analysis →</button>
+            </div>
+          </article>
+        </div>
+
+        <!-- Step 4: Final Analysis & History -->
+        <div class="grid-2 mt-lg">
+          <article class="card">
+            <div class="card-header">
+              <span class="eyebrow">STEP 4 · FINAL DEBATE ANALYSIS (BEFORE VS. AFTER)</span>
+              <button id="debate-save-btn" class="btn btn-secondary btn-xs" type="button">✓ Save Weekly Debate</button>
+            </div>
+            <div id="debate-analysis-output">
+              <p class="muted">Lock your preliminary draft, refine it with tactics &amp; vocabulary, and click <strong>Run Final Analysis</strong> to inspect your improvement.</p>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <span class="eyebrow">WEEKLY DEBATE ARCHIVE</span>
+              <span id="debate-archive-count" class="small muted">0 completed</span>
+            </div>
+            <div id="debate-archive-list" class="practice-logs"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- TAB 4: COMMUNICATION GYM -->
       <section id="tab-gym" class="tab-panel" role="tabpanel" hidden>
         <div class="section-intro">
           <div>

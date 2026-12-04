@@ -8,6 +8,9 @@ import {
   VORACIOUS_SYLLABUS,
   FOLLOW_UP_PROMPTS,
   GREAT_SPEAKERS,
+  WEEKLY_DEBATES,
+  DEBATE_TACTICS,
+  VOCAB_SWAP_HINTS,
   buildMasterPrompt
 } from "./data.js";
 import { analyzeRhetoric, checkSentenceUsage } from "./analyzer.js";
@@ -43,7 +46,16 @@ const DEFAULT_STATE = {
     masteredSpeakers: [],
     skills: { clarity: 50, vocab: 45, structure: 45, poise: 55 },
     messages: []
-  }
+  },
+  debate: {
+    topicId: WEEKLY_DEBATES[0].id,
+    customMotion: "",
+    stance: "For",
+    prelim: "",
+    refined: "",
+    appliedTactics: []
+  },
+  debateArchive: []
 };
 
 let state = loadState();
@@ -86,7 +98,12 @@ function loadState() {
         ...structuredClone(DEFAULT_STATE.converse),
         ...(parsed.converse || {}),
         skills: { ...DEFAULT_STATE.converse.skills, ...(parsed.converse?.skills || {}) }
-      }
+      },
+      debate: {
+        ...structuredClone(DEFAULT_STATE.debate),
+        ...(parsed.debate || {})
+      },
+      debateArchive: parsed.debateArchive || []
     };
   } catch {
     return structuredClone(DEFAULT_STATE);
@@ -1630,6 +1647,367 @@ function toggleConverseMic() {
   recognition.start();
 }
 
+// Weekly Debate Studio
+function getActiveDebateTopic() {
+  const found = WEEKLY_DEBATES.find((d) => d.id === state.debate.topicId) || WEEKLY_DEBATES[0];
+  if (state.debate.customMotion) {
+    return {
+      ...found,
+      id: "custom",
+      weekLabel: "Custom Weekly Motion",
+      motion: state.debate.customMotion,
+      forAngle: "Focus on clear mechanisms, real-world benefits, and concrete examples.",
+      againstAngle: "Focus on unintended second-order costs, edge cases, and practical limits."
+    };
+  }
+  return found;
+}
+
+function renderWeeklyDebate() {
+  const d = state.debate;
+  const select = document.getElementById("debate-topic-select");
+  select.innerHTML = WEEKLY_DEBATES.map(
+    (item) => `<option value="${escapeHtml(item.id)}">${escapeHtml(item.weekLabel)}: ${escapeHtml(item.motion.slice(0, 48))}…</option>`
+  ).join("");
+  select.value = d.topicId;
+
+  const topic = getActiveDebateTopic();
+  document.getElementById("debate-motion-text").textContent = topic.motion;
+  document.getElementById("debate-angles").innerHTML = `
+    <div class="plain-box" style="margin:0;">
+      <strong>For angle:</strong> ${escapeHtml(topic.forAngle)}
+    </div>
+    <div class="quote-box" style="margin:0;">
+      <strong>Against angle:</strong> ${escapeHtml(topic.againstAngle)}
+    </div>
+  `;
+
+  document.querySelectorAll(".debate-stance-btn").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.stance === d.stance);
+  });
+
+  document.getElementById("debate-prelim-input").value = d.prelim;
+  document.getElementById("debate-refined-input").value = d.refined;
+
+  renderDebateTactics(topic);
+  renderDebateVocabSwaps(topic);
+  renderDebateArchive();
+}
+
+function renderDebateTactics(topic) {
+  const box = document.getElementById("debate-tactics-box");
+  const refined = state.debate.refined || "";
+  box.innerHTML = DEBATE_TACTICS.map((t) => {
+    const applied = state.debate.appliedTactics.includes(t.id) || t.cueRegex.test(refined);
+    return `
+      <button class="tactic-btn ${applied ? "applied" : ""}" data-tactic="${escapeHtml(t.id)}" type="button">
+        <div class="card-header" style="margin-bottom:0.2rem;">
+          <strong class="small">${escapeHtml(t.name)}</strong>
+          <span class="badge ${applied ? "badge-success" : ""}">${applied ? "✓ Active" : "+ Apply"}</span>
+        </div>
+        <div class="small muted">${escapeHtml(t.plain)}</div>
+      </button>
+    `;
+  }).join("");
+
+  box.querySelectorAll(".tactic-btn").forEach((btn) => {
+    btn.addEventListener("click", () => applyDebateTactic(btn.dataset.tactic, topic));
+  });
+}
+
+function applyDebateTactic(tacticId, topic) {
+  const refinedEl = document.getElementById("debate-refined-input");
+  let current = refinedEl.value.trim();
+  if (!current && state.debate.prelim.trim()) {
+    current = state.debate.prelim.trim();
+  }
+
+  let insertion = "";
+  if (tacticId === "steelman") {
+    insertion = topic.starters?.steelman || "Opponents raise a fair point here; however, the deeper issue is...";
+    current = current ? `${insertion}\n\n${current}` : insertion;
+  } else if (tacticId === "contrast") {
+    insertion = topic.starters?.contrast || "This isn't about X vs. Y — it's about finding a pragmatic middle ground.";
+    current = current ? `${current}\n\n${insertion}` : insertion;
+  } else if (tacticId === "rule3") {
+    insertion = "Three reasons drive this conclusion: first, [reason 1]; second, [reason 2]; and third, [reason 3].";
+    current = current ? `${current}\n\n${insertion}` : insertion;
+  } else if (tacticId === "rebuttal") {
+    insertion = topic.starters?.rebuttal || "Critics will argue X, yet in practice Y outweighs that concern.";
+    current = current ? `${current}\n\n${insertion}` : insertion;
+  }
+
+  refinedEl.value = current;
+  state.debate.refined = current;
+  if (!state.debate.appliedTactics.includes(tacticId)) {
+    state.debate.appliedTactics.push(tacticId);
+  }
+  saveState();
+  renderDebateTactics(topic);
+  renderDebateVocabSwaps(topic);
+  showToast("Added tactic template—customize the bracketed parts in your own words!");
+}
+
+function renderDebateVocabSwaps(topic) {
+  const box = document.getElementById("debate-vocab-swaps");
+  const text = document.getElementById("debate-refined-input").value || state.debate.prelim || "";
+  const hits = VOCAB_SWAP_HINTS.filter((h) => h.pattern.test(text));
+  const unusedTargets = (topic.targetWords || []).filter(
+    (w) => !new RegExp(`\\b${w.toLowerCase()}\\b`, "i").test(text)
+  );
+
+  let html = "";
+  hits.slice(0, 3).forEach((h) => {
+    const match = text.match(h.pattern)?.[0] || "";
+    html += `
+      <div class="swap-row">
+        <span>Found <strong>“${escapeHtml(match)}”</strong> → try <strong>${escapeHtml(h.suggestion)}</strong> (${escapeHtml(h.why)})</span>
+      </div>
+    `;
+  });
+
+  if (unusedTargets.length) {
+    html += `
+      <div class="swap-row">
+        <span>Target words for this topic: ${unusedTargets.map((w) => `<button class="chip-btn debate-word-tip" data-word="${escapeHtml(w)}" type="button">${escapeHtml(w)} ?</button>`).join(" ")}</span>
+      </div>
+    `;
+  }
+
+  box.innerHTML = html;
+  box.querySelectorAll(".debate-word-tip").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const w = VOCABULARY.find((v) => v.word.toLowerCase() === btn.dataset.word.toLowerCase());
+      if (w) openDoubtDrawer({ type: "word", item: w });
+    });
+  });
+}
+
+function computeDebateScore(text, topic) {
+  const r = analyzeRhetoric(text, "", VOCABULARY);
+  if (r.empty) return { score: 0, tacticsMatched: [], r };
+
+  const tacticsMatched = DEBATE_TACTICS.filter((t) => t.cueRegex.test(text));
+  const targetMatches = (topic.targetWords || []).filter((w) =>
+    new RegExp(`\\b${w.toLowerCase()}\\b`, "i").test(text)
+  );
+
+  let score = 40;
+  if (r.wordCount >= 60 && r.wordCount <= 220) score += 15;
+  else if (r.wordCount >= 30) score += 8;
+  if (r.totalFillers === 0) score += 15;
+  else score += Math.max(0, 10 - r.totalFillers * 3);
+  score += Math.min(20, tacticsMatched.length * 6);
+  score += Math.min(10, (targetMatches.length + r.usedLexiconWords.length) * 4);
+
+  return {
+    score: Math.min(100, score),
+    tacticsMatched,
+    targetMatches,
+    r
+  };
+}
+
+function runDebateFinalAnalysis() {
+  const prelim = document.getElementById("debate-prelim-input").value.trim();
+  const refined = document.getElementById("debate-refined-input").value.trim();
+  const out = document.getElementById("debate-analysis-output");
+
+  if (!refined && !prelim) {
+    out.innerHTML = `<p class="muted">Write a preliminary draft or improved argument first.</p>`;
+    return;
+  }
+
+  const topic = getActiveDebateTopic();
+  const before = prelim ? computeDebateScore(prelim, topic) : null;
+  const after = computeDebateScore(refined || prelim, topic);
+  const delta = before ? after.score - before.score : 0;
+
+  out.innerHTML = `
+    <div class="compare-grid">
+      <div class="metric-box">
+        <div class="metric-val">${before ? `${before.score}/100` : "—"}</div>
+        <div class="metric-lbl">Preliminary Draft Score</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-val" style="color:var(--success);">${after.score}/100 ${delta > 0 ? `(+${delta})` : ""}</div>
+        <div class="metric-lbl">Improved Argument Score</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-val">${after.r.wordCount} words</div>
+        <div class="metric-lbl">~${after.r.estSeconds}s spoken delivery</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-val">${after.r.totalFillers} fillers</div>
+        <div class="metric-lbl">${before ? `Before: ${before.r.totalFillers}` : "Clean diction check"}</div>
+      </div>
+    </div>
+    <p class="small">
+      <strong>Tactics spotted:</strong>
+      ${
+        after.tacticsMatched.length
+          ? after.tacticsMatched.map((t) => `<span class="badge badge-success">${escapeHtml(t.name)}</span>`).join(" ")
+          : `<span class="muted">None detected yet—try adding a Steelman Opening or Pre-emptive Rebuttal in Step 3.</span>`
+      }
+    </p>
+    ${
+      after.r.usedLexiconWords.length
+        ? `<p class="small"><strong>Upgraded vocabulary used:</strong> <span class="badge">${after.r.usedLexiconWords.map(escapeHtml).join(", ")}</span></p>`
+        : ""
+    }
+    <ul class="feedback-list">
+      ${after.r.suggestions.map((s) => `<li>${escapeHtml(s)}</li>`).join("")}
+    </ul>
+  `;
+}
+
+async function runDebateAiAssist() {
+  const key = state.geminiKey.trim();
+  const statusEl = document.getElementById("debate-ai-status");
+  const topic = getActiveDebateTopic();
+  const prelim = document.getElementById("debate-prelim-input").value.trim();
+  const refined = document.getElementById("debate-refined-input").value.trim() || prelim;
+
+  if (!refined) {
+    showToast("Write a preliminary argument in Step 2 first!");
+    return;
+  }
+
+  if (!key) {
+    const promptText = `Let's improve my weekly debate argument together!
+Topic: "${topic.motion}" (Stance: ${state.debate.stance})
+My draft: "${refined}"
+Help me step-by-step:
+1. Keep my core idea, but add a 1-sentence Steelman Opening + a Pre-emptive Rebuttal.
+2. Swap 2 weak words for sharp vocabulary (like ${topic.targetWords.join(", ")}).
+3. Show me the upgraded version and ask if I have any doubts.`;
+    copyText(promptText, "No Gemini key set—copied co-improve prompt to paste into Gemini/ChatGPT!");
+    statusEl.textContent = "Copied co-improve prompt (or add a Gemini key in Master Prompt tab for instant in-app edits).";
+    return;
+  }
+
+  statusEl.textContent = "Co-improving your argument with Gemini…";
+  try {
+    const resp = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          systemInstruction: {
+            parts: [
+              {
+                text: `You are a concise debate coach. Rewrite the user's draft to incorporate: (1) a brief Steelman Opening, (2) crisp Rule-of-Three or Parallel Contrast framing, (3) 1-2 natural vocabulary upgrades from [${topic.targetWords.join(", ")}], and (4) a short Pre-emptive Rebuttal. Keep it conversational, spoken-ready (~100-150 words), and output ONLY the improved draft so the user can edit it directly.`
+              }
+            ]
+          },
+          contents: [
+            {
+              role: "user",
+              parts: [{ text: `Topic: ${topic.motion}\nStance: ${state.debate.stance}\nDraft:\n${refined}` }]
+            }
+          ]
+        })
+      }
+    );
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data?.error?.message || `HTTP ${resp.status}`);
+    const improved = data?.candidates?.[0]?.content?.parts?.map((p) => p.text).join("\n").trim();
+    if (improved) {
+      document.getElementById("debate-refined-input").value = improved;
+      state.debate.refined = improved;
+      saveState();
+      renderDebateTactics(topic);
+      renderDebateVocabSwaps(topic);
+      statusEl.textContent = "Updated! Review the edits and click Run Final Analysis.";
+    }
+  } catch (err) {
+    statusEl.textContent = `AI note: ${err.message}`;
+  }
+}
+
+function saveWeeklyDebate() {
+  const prelim = document.getElementById("debate-prelim-input").value.trim();
+  const refined = document.getElementById("debate-refined-input").value.trim();
+  if (!refined) {
+    showToast("Complete your improved argument in Step 3 before saving.");
+    return;
+  }
+  const topic = getActiveDebateTopic();
+  const res = computeDebateScore(refined, topic);
+  state.debateArchive.unshift({
+    date: new Date().toLocaleDateString(),
+    motion: topic.motion,
+    stance: state.debate.stance,
+    score: res.score,
+    prelim,
+    refined
+  });
+  state.debateArchive = state.debateArchive.slice(0, 20);
+  state.converse.xp += 60;
+  markActivity();
+  renderConversePanel();
+  renderDebateArchive();
+  runDebateFinalAnalysis();
+  showToast("Weekly Debate saved! (+60 XP)");
+}
+
+function renderDebateArchive() {
+  const list = document.getElementById("debate-archive-list");
+  document.getElementById("debate-archive-count").textContent = `${state.debateArchive.length} completed`;
+  if (!state.debateArchive.length) {
+    list.innerHTML = `<p class="small muted">No weekly debates saved yet. Finish Step 4 and click Save Weekly Debate!</p>`;
+    return;
+  }
+  list.innerHTML = state.debateArchive
+    .map(
+      (item) => `
+      <div class="log-item">
+        <div class="log-item-head">
+          <span class="badge">${escapeHtml(item.stance)} · ${item.score}/100</span>
+          <span>${escapeHtml(item.date)}</span>
+        </div>
+        <p class="small"><strong>${escapeHtml(item.motion)}</strong></p>
+        <p class="small muted" style="margin-bottom:0;">${escapeHtml(item.refined.slice(0, 220))}${item.refined.length > 220 ? "…" : ""}</p>
+      </div>
+    `
+    )
+    .join("");
+}
+
+function toggleDebateMic() {
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const btn = document.getElementById("debate-mic-btn");
+  if (!SpeechRec) {
+    showToast("Voice dictation requires Chrome or Edge.");
+    return;
+  }
+  if (isListening && recognition) {
+    recognition.stop();
+    return;
+  }
+  recognition = new SpeechRec();
+  recognition.lang = "en-US";
+  recognition.continuous = false;
+  recognition.interimResults = false;
+  recognition.onstart = () => {
+    isListening = true;
+    btn.textContent = "⏹ Stop";
+  };
+  recognition.onresult = (event) => {
+    const transcript = event.results?.[0]?.[0]?.transcript || "";
+    const el = document.getElementById("debate-prelim-input");
+    el.value = (el.value.trimEnd() + " " + transcript).trimStart();
+    state.debate.prelim = el.value;
+    saveState();
+  };
+  recognition.onend = () => {
+    isListening = false;
+    btn.textContent = "🎙 Dictate";
+  };
+  recognition.start();
+}
+
 // Wire Events
 function bindEvents() {
   document.getElementById("theme-toggle").addEventListener("click", () => {
@@ -1846,6 +2224,73 @@ function bindEvents() {
   });
   document.getElementById("converse-mic-btn").addEventListener("click", toggleConverseMic);
 
+  // Weekly Debate Studio
+  document.getElementById("debate-topic-select").addEventListener("change", (e) => {
+    state.debate.topicId = e.target.value;
+    state.debate.customMotion = "";
+    saveState();
+    renderWeeklyDebate();
+  });
+  document.getElementById("debate-set-custom-btn").addEventListener("click", () => {
+    const val = document.getElementById("debate-custom-motion").value.trim();
+    if (!val) return;
+    state.debate.customMotion = val;
+    saveState();
+    renderWeeklyDebate();
+    showToast("Custom debate topic set!");
+  });
+  document.querySelectorAll(".debate-stance-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.debate.stance = btn.dataset.stance;
+      saveState();
+      renderWeeklyDebate();
+    });
+  });
+  document.getElementById("debate-mic-btn").addEventListener("click", toggleDebateMic);
+  document.getElementById("debate-prelim-input").addEventListener("input", (e) => {
+    state.debate.prelim = e.target.value;
+    saveState();
+  });
+  document.getElementById("debate-lock-draft-btn").addEventListener("click", () => {
+    const prelim = document.getElementById("debate-prelim-input").value.trim();
+    if (!prelim) {
+      showToast("Write a rough preliminary draft first!");
+      return;
+    }
+    state.debate.prelim = prelim;
+    if (!state.debate.refined.trim()) {
+      state.debate.refined = prelim;
+      document.getElementById("debate-refined-input").value = prelim;
+    }
+    saveState();
+    const topic = getActiveDebateTopic();
+    renderDebateTactics(topic);
+    renderDebateVocabSwaps(topic);
+    document.getElementById("debate-draft-status").textContent = "Draft locked ✓ — now refine in Step 3!";
+    showToast("Draft loaded into Step 3—pick tactics & vocabulary upgrades!");
+  });
+  document.getElementById("debate-refined-input").addEventListener("input", (e) => {
+    state.debate.refined = e.target.value;
+    saveState();
+    const topic = getActiveDebateTopic();
+    renderDebateTactics(topic);
+    renderDebateVocabSwaps(topic);
+  });
+  document.getElementById("debate-ai-assist-btn").addEventListener("click", runDebateAiAssist);
+  document.getElementById("debate-analyze-btn").addEventListener("click", runDebateFinalAnalysis);
+  document.getElementById("debate-save-btn").addEventListener("click", saveWeeklyDebate);
+  document.getElementById("debate-reset-btn").addEventListener("click", () => {
+    state.debate.prelim = "";
+    state.debate.refined = "";
+    state.debate.appliedTactics = [];
+    state.debate.customMotion = "";
+    saveState();
+    document.getElementById("debate-draft-status").textContent = "Step 2 ready";
+    document.getElementById("debate-analysis-output").innerHTML =
+      '<p class="muted">Lock your preliminary draft, refine it with tactics &amp; vocabulary, and click <strong>Run Final Analysis</strong> to inspect your improvement.</p>';
+    renderWeeklyDebate();
+  });
+
   document.getElementById("reset-progress-btn").addEventListener("click", () => {
     if (!confirm("Reset your local streak, mastered words, and logs?")) return;
     localStorage.removeItem(STORAGE_KEY);
@@ -1862,6 +2307,7 @@ function init() {
   renderHeaderStats();
   renderTodayTab();
   renderConversePanel();
+  renderWeeklyDebate();
   renderFrameworks();
   renderDrill();
   resetTimer();
