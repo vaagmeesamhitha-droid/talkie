@@ -49,6 +49,11 @@ let timerInterval = null;
 let recognition = null;
 let isListening = false;
 
+// Conversational Doubt Drawer & Multi-turn Coach state
+let activeDoubtContext = null;
+let doubtHistory = [];
+let coachHistory = [];
+
 function getTodayKey() {
   const now = new Date();
   const y = now.getFullYear();
@@ -97,7 +102,6 @@ function escapeHtml(str) {
 function syncDailyRollover() {
   const today = getTodayKey();
   if (state.ritualDate !== today) {
-    // Check streak continuity
     if (state.lastActiveDate) {
       const prev = new Date(state.lastActiveDate + "T00:00:00");
       const curr = new Date(today + "T00:00:00");
@@ -111,7 +115,6 @@ function syncDailyRollover() {
     state.ritualDate = today;
     state.ritual = { word: false, affairs: false, speak: false, read: false };
 
-    // Deterministic daily rotation by day-of-year
     const daySeed = Math.floor(Date.now() / 86400000);
     state.wotdIndex = daySeed % VOCABULARY.length;
     state.briefIndex = daySeed % CURRENT_AFFAIRS.length;
@@ -127,7 +130,6 @@ function markActivity() {
   renderHeaderStats();
 }
 
-// Theme
 function applyTheme() {
   document.documentElement.setAttribute("data-theme", state.theme);
   const isDark = state.theme === "dark";
@@ -141,7 +143,6 @@ function renderHeaderStats() {
   document.getElementById("total-vocab-count").textContent = VOCABULARY.length;
 }
 
-// Tabs
 function switchTab(tabName) {
   document.querySelectorAll(".nav-tab").forEach((btn) => {
     const active = btn.dataset.tab === tabName;
@@ -165,7 +166,6 @@ function renderTodayTab() {
   });
   document.getElementById("today-date").textContent = `DAILY INTELLECTUAL RITUAL · ${formatted.toUpperCase()}`;
 
-  // Checklist
   const checkboxes = document.querySelectorAll("[data-ritual]");
   let doneCount = 0;
   checkboxes.forEach((cb) => {
@@ -186,29 +186,48 @@ function renderTodayTab() {
       <span class="word-meta">${escapeHtml(w.phonetic)} · ${escapeHtml(w.pos)}</span>
       <span class="badge">${escapeHtml(w.theme)}</span>
     </div>
-    <p><strong>Definition:</strong> ${escapeHtml(w.definition)}</p>
-    <p class="small muted"><strong>Usage nuance:</strong> ${escapeHtml(w.nuance)}</p>
-    <div class="quote-box">“${escapeHtml(w.example)}”</div>
+    <div class="plain-box"><strong>In plain words:</strong> ${escapeHtml(w.simpleExplain)}</div>
+    ${
+      w.dialogue
+        ? `<div class="dialogue-mini">
+            ${w.dialogue.map((d) => `<div><strong>${escapeHtml(d.speaker)}:</strong> “${escapeHtml(d.text)}”</div>`).join("")}
+          </div>`
+        : ""
+    }
+    <p class="small muted"><strong>Tip:</strong> ${escapeHtml(w.nuance)}</p>
     <div class="btn-row">
       <button class="btn btn-secondary btn-xs" id="wotd-speak-btn" type="button">🔊 Pronounce</button>
       <button class="btn ${isMastered ? "btn-primary" : "btn-ghost"} btn-xs" id="wotd-master-btn" type="button">
         ${isMastered ? "✓ Mastered" : "Mark Mastered"}
       </button>
+      <button class="btn btn-ghost btn-xs" id="wotd-doubt-btn" type="button">💬 Ask a doubt</button>
     </div>
   `;
 
   document.getElementById("wotd-speak-btn").addEventListener("click", () => speakText(w.word));
   document.getElementById("wotd-master-btn").addEventListener("click", () => toggleMastered(w.word));
+  document.getElementById("wotd-doubt-btn").addEventListener("click", () => openDoubtDrawer({ type: "word", item: w }));
 
   // Daily briefing
   const b = CURRENT_AFFAIRS[state.briefIndex % CURRENT_AFFAIRS.length];
   document.getElementById("daily-brief-container").innerHTML = `
     <span class="badge badge-warm">${escapeHtml(b.domain)}</span>
     <h3 class="mt-md">${escapeHtml(b.title)}</h3>
-    <p>${escapeHtml(b.summary)}</p>
+    <div class="plain-box"><strong>Simple breakdown:</strong> ${escapeHtml(b.simpleExplain)}</div>
     <p class="small"><strong>Why it matters:</strong> ${escapeHtml(b.whyItMatters)}</p>
-    <p class="small muted"><strong>Key Lexicon:</strong> ${b.lexicon.map(escapeHtml).join(" · ")}</p>
+    ${
+      b.article
+        ? `<a class="article-link-box" href="${escapeHtml(b.article.url)}" target="_blank" rel="noopener noreferrer">
+            <div class="small muted">📖 READ REAL ARTICLE · ${escapeHtml(b.article.source)}</div>
+            <strong>${escapeHtml(b.article.title)} →</strong>
+          </a>`
+        : ""
+    }
+    <div class="btn-row">
+      <button class="btn btn-secondary btn-xs" id="daily-brief-doubt-btn" type="button">💬 Ask a doubt about this</button>
+    </div>
   `;
+  document.getElementById("daily-brief-doubt-btn").addEventListener("click", () => openDoubtDrawer({ type: "affair", item: b }));
 
   // Phrasing upgrade
   const up = PHRASING_UPGRADES[state.upgradeIndex % PHRASING_UPGRADES.length];
@@ -216,19 +235,32 @@ function renderTodayTab() {
     <div class="upgrade-pair">
       <div class="upgrade-bad"><strong>Instead of:</strong> “${escapeHtml(up.weak)}”</div>
       <div class="upgrade-good"><strong>Try:</strong> “${escapeHtml(up.strong)}”</div>
-      <p class="small muted"><strong>Why it works:</strong> ${escapeHtml(up.lesson)}</p>
+      <p class="small"><strong>Why this sounds better:</strong> ${escapeHtml(up.simpleExplain || up.lesson)}</p>
+      <div>
+        <button class="btn btn-ghost btn-xs" id="upgrade-doubt-btn" type="button">💬 Ask a doubt</button>
+      </div>
     </div>
   `;
+  document.getElementById("upgrade-doubt-btn").addEventListener("click", () => openDoubtDrawer({ type: "upgrade", item: up }));
 
   // Mental model
   const mm = MENTAL_MODELS[state.modelIndex % MENTAL_MODELS.length];
   document.getElementById("model-container").innerHTML = `
     <h3>${escapeHtml(mm.name)}</h3>
-    <p>${escapeHtml(mm.summary)}</p>
-    <div class="quote-box"><strong>In practice:</strong> ${escapeHtml(mm.application)}</div>
+    <div class="plain-box"><strong>Think of it like this:</strong> ${escapeHtml(mm.simpleExplain || mm.summary)}</div>
+    <p class="small muted"><strong>Real-world use:</strong> ${escapeHtml(mm.application)}</p>
+    ${
+      mm.article
+        ? `<a class="article-link-box" href="${escapeHtml(mm.article.url)}" target="_blank" rel="noopener noreferrer">
+            <div class="small muted">📖 ESSAY · ${escapeHtml(mm.article.source)}</div>
+            <strong>${escapeHtml(mm.article.title)} →</strong>
+          </a>`
+        : ""
+    }
+    <button class="btn btn-ghost btn-xs" id="model-doubt-btn" type="button">💬 Ask a doubt</button>
   `;
+  document.getElementById("model-doubt-btn").addEventListener("click", () => openDoubtDrawer({ type: "model", item: mm }));
 
-  // Target word badge in Gym
   document.getElementById("target-word-badge").textContent = `Target word: ${w.word}`;
 }
 
@@ -474,21 +506,35 @@ function renderAffairs() {
           <span class="small muted">${escapeHtml(a.readTime)}</span>
         </div>
         <h3>${escapeHtml(a.title)}</h3>
-        <p class="small">${escapeHtml(a.summary)}</p>
+        <div class="plain-box">
+          <strong>In simple words:</strong> ${escapeHtml(a.simpleExplain)}
+        </div>
         <div class="affair-section-label">Why It Matters</div>
         <p class="small">${escapeHtml(a.whyItMatters)}</p>
-        <div class="affair-section-label">Smart Talking Points</div>
+        <div class="affair-section-label">How to Talk About It</div>
         <ul class="affair-points">
           ${a.talkingPoints.map((tp) => `<li>${escapeHtml(tp)}</li>`).join("")}
         </ul>
-        <div class="affair-section-label">Steelman Counterpoint</div>
+        <div class="affair-section-label">The Other Side (Steelman)</div>
         <p class="small muted">${escapeHtml(a.steelman)}</p>
+        ${
+          a.article
+            ? `<a class="article-link-box" href="${escapeHtml(a.article.url)}" target="_blank" rel="noopener noreferrer">
+                <div class="small muted">📖 REAL ARTICLE · ${escapeHtml(a.article.source)}${a.article.author ? ` (${escapeHtml(a.article.author)})` : ""}</div>
+                <strong>${escapeHtml(a.article.title)} →</strong>
+                <div class="small muted" style="margin-top:0.2rem;">${escapeHtml(a.article.blurb)}</div>
+              </a>`
+            : ""
+        }
         <div class="btn-row mt-md">
+          <button class="btn btn-primary btn-xs doubt-affair-btn" data-id="${escapeHtml(a.id)}" type="button">
+            💬 Ask a doubt
+          </button>
           <button class="btn btn-secondary btn-xs practice-affair-btn" data-title="${escapeHtml(a.title)}" type="button">
-            Practice Talking About This →
+            Practice Explaining →
           </button>
           <button class="btn btn-ghost btn-xs mark-affair-read" type="button">
-            ✓ Mark Brief Read
+            ✓ Mark Read
           </button>
         </div>
       </article>
@@ -496,11 +542,18 @@ function renderAffairs() {
     )
     .join("");
 
+  document.querySelectorAll(".doubt-affair-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const item = CURRENT_AFFAIRS.find((x) => x.id === btn.dataset.id);
+      if (item) openDoubtDrawer({ type: "affair", item });
+    });
+  });
+
   document.querySelectorAll(".practice-affair-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       currentDrill = {
         category: "Current Affairs",
-        prompt: `Explain "${btn.dataset.title}" in 60 seconds: what is happening, why it matters, and one thoughtful counterpoint.`,
+        prompt: `Explain "${btn.dataset.title}" to a friend in simple words: what's going on, why it matters, and one other side to keep in mind.`,
         hint: "Use What / So What / Now What."
       };
       renderDrill();
@@ -524,7 +577,7 @@ async function fetchLiveHeadlines() {
   const list = document.getElementById("live-feed-list");
 
   box.hidden = false;
-  status.textContent = "Fetching live feeds from Wikimedia & Hacker News…";
+  status.textContent = "Fetching live articles from Wikimedia & Hacker News…";
   list.innerHTML = "";
 
   const items = [];
@@ -574,23 +627,33 @@ async function fetchLiveHeadlines() {
     }
 
     if (!items.length) {
-      status.textContent = "Could not reach live feeds right now (offline or blocked). Curated dossiers remain available below.";
+      status.textContent = "Could not reach live feeds right now (offline or blocked). Curated articles below are ready.";
       return;
     }
 
     status.textContent = `Updated ${new Date().toLocaleTimeString()}`;
     list.innerHTML = items
       .map(
-        (it) => `
+        (it, idx) => `
         <div class="live-item">
           <div class="small muted">${escapeHtml(it.source)}</div>
           <a href="${escapeHtml(it.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(it.title)}</a>
+          <div style="margin-top:0.45rem;">
+            <button class="btn btn-ghost btn-xs live-doubt-btn" data-idx="${idx}" type="button">💬 Explain simply / Ask doubt</button>
+          </div>
         </div>
       `
       )
       .join("");
+
+    list.querySelectorAll(".live-doubt-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const it = items[Number(btn.dataset.idx)];
+        openDoubtDrawer({ type: "headline", item: it });
+      });
+    });
   } catch {
-    status.textContent = "Live feeds unavailable offline—use curated dossiers below.";
+    status.textContent = "Live feeds unavailable offline—use curated articles below.";
   }
 }
 
@@ -658,7 +721,7 @@ function renderFlashcard() {
       <span class="badge">${escapeHtml(card.theme)} · ${escapeHtml(card.pos)}</span>
       <h2 class="word-title" style="margin-top:0.65rem;">${escapeHtml(card.word)}</h2>
       <p class="word-meta">${escapeHtml(card.phonetic)}</p>
-      <p class="small muted" style="margin-top:0.8rem;">Click card or "Flip Card" to reveal meaning, nuance &amp; example.</p>
+      <p class="small muted" style="margin-top:0.8rem;">Click card or "Flip Card" to see a simple explanation &amp; example conversation.</p>
     `;
   } else {
     stage.innerHTML = `
@@ -667,21 +730,25 @@ function renderFlashcard() {
         <span class="word-meta">${escapeHtml(card.pos)}</span>
         ${isMastered ? `<span class="badge badge-success">Mastered</span>` : ""}
       </div>
-      <p>${escapeHtml(card.definition)}</p>
-      <p class="small muted"><strong>Nuance:</strong> ${escapeHtml(card.nuance)}</p>
+      <p><strong>In plain words:</strong> ${escapeHtml(card.simpleExplain)}</p>
+      <p class="small muted"><strong>Dictionary note:</strong> ${escapeHtml(card.definition)}</p>
       <div class="quote-box" style="margin-bottom:0;">“${escapeHtml(card.example)}”</div>
     `;
   }
 
   challenge.innerHTML = `
-    <p class="small">Write one original sentence using <strong>${escapeHtml(card.word)}</strong>:</p>
-    <textarea id="sentence-input" rows="3" placeholder="Example: Even in volatile markets, she responded with..."></textarea>
+    <p class="small">Write one casual sentence using <strong>${escapeHtml(card.word)}</strong>:</p>
+    <textarea id="sentence-input" rows="3" placeholder="Try writing how you'd actually say it to a friend..."></textarea>
     <div class="composer-footer">
       <span id="sentence-feedback" class="small muted"></span>
-      <button id="check-sentence-btn" class="btn btn-primary btn-sm" type="button">Check Usage</button>
+      <div class="btn-row">
+        <button id="card-doubt-btn" class="btn btn-ghost btn-sm" type="button">💬 Ask a doubt</button>
+        <button id="check-sentence-btn" class="btn btn-primary btn-sm" type="button">Check Usage</button>
+      </div>
     </div>
   `;
 
+  document.getElementById("card-doubt-btn").addEventListener("click", () => openDoubtDrawer({ type: "word", item: card }));
   document.getElementById("check-sentence-btn").addEventListener("click", () => {
     const val = document.getElementById("sentence-input").value;
     const result = checkSentenceUsage(val, card.word);
@@ -709,12 +776,13 @@ function renderVocabGrid() {
               <span class="badge">${escapeHtml(v.theme)}</span>
             </div>
             <div class="word-meta" style="margin-bottom:0.4rem;">${escapeHtml(v.phonetic)} · ${escapeHtml(v.pos)}</div>
-            <p class="small">${escapeHtml(v.definition)}</p>
+            <p class="small">${escapeHtml(v.simpleExplain)}</p>
           </div>
           <div class="btn-row">
             <button class="btn btn-ghost btn-xs vocab-speak" data-word="${escapeHtml(v.word)}" type="button">🔊 Say</button>
+            <button class="btn btn-ghost btn-xs vocab-doubt" data-word="${escapeHtml(v.word)}" type="button">💬 Doubt</button>
             <button class="btn ${mastered ? "btn-primary" : "btn-secondary"} btn-xs vocab-toggle" data-word="${escapeHtml(v.word)}" type="button">
-              ${mastered ? "✓ Mastered" : "Mark Mastered"}
+              ${mastered ? "✓ Mastered" : "Master"}
             </button>
           </div>
         </article>
@@ -725,6 +793,12 @@ function renderVocabGrid() {
   grid.querySelectorAll(".vocab-speak").forEach((b) => {
     b.addEventListener("click", () => speakText(b.dataset.word));
   });
+  grid.querySelectorAll(".vocab-doubt").forEach((b) => {
+    b.addEventListener("click", () => {
+      const w = VOCABULARY.find((item) => item.word === b.dataset.word);
+      if (w) openDoubtDrawer({ type: "word", item: w });
+    });
+  });
   grid.querySelectorAll(".vocab-toggle").forEach((b) => {
     b.addEventListener("click", () => toggleMastered(b.dataset.word));
   });
@@ -733,7 +807,7 @@ function renderVocabGrid() {
 function renderReadingLogs() {
   const list = document.getElementById("reading-log-list");
   if (!state.readingLogs.length) {
-    list.innerHTML = `<p class="small muted">Log books, longform essays, or podcasts with a 1-sentence takeaway to compound what you read.</p>`;
+    list.innerHTML = `<p class="small muted">Log articles, essays, or books with a 1-sentence takeaway to remember what you read.</p>`;
     return;
   }
   list.innerHTML = state.readingLogs
@@ -757,7 +831,9 @@ function renderSyllabus() {
     (s) => `
       <div class="syllabus-item">
         <div class="card-header" style="margin-bottom:0.15rem;">
-          <strong>${escapeHtml(s.title)}</strong>
+          <a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer" style="font-weight:700; color:var(--accent); text-decoration:none;">
+            ${escapeHtml(s.title)} ↗
+          </a>
           <span class="badge badge-warm">${escapeHtml(s.category)}</span>
         </div>
         <p class="small muted" style="margin-bottom:0;">${escapeHtml(s.why)}</p>
@@ -766,7 +842,215 @@ function renderSyllabus() {
   ).join("");
 }
 
-// Master Prompt & AI Coach
+// Interactive Conversational Doubt Drawer
+function openDoubtDrawer(ctx = { type: "general", item: null }) {
+  activeDoubtContext = ctx;
+  doubtHistory = [];
+  const drawer = document.getElementById("doubt-drawer");
+  const titleEl = document.getElementById("doubt-topic-title");
+  const noteEl = document.getElementById("doubt-mode-note");
+
+  drawer.hidden = false;
+  noteEl.textContent = state.geminiKey.trim()
+    ? "Live Gemini AI chat connected"
+    : "Instant built-in Q&A · Add Gemini key in Prompt tab for open AI chat";
+
+  let intro = "";
+  let chips = [];
+
+  if (ctx.type === "word") {
+    const w = ctx.item;
+    titleEl.textContent = `Word: ${w.word}`;
+    intro = `Hey! Let's chat about "${w.word}" (${w.phonetic}).\n\nIn simple terms: ${w.simpleExplain}\n\nHow does it feel? Ask me any doubt—even "give me another example" or "when would I sound weird using this?"`;
+    chips = [
+      ...(w.faqs || []).map((f) => f.q),
+      "Show me how it sounds in casual conversation",
+      "Give me a quick test sentence to fill in"
+    ];
+  } else if (ctx.type === "affair") {
+    const a = ctx.item;
+    titleEl.textContent = a.domain;
+    intro = `Let's unpack "${a.title}" without any confusing jargon.\n\n${a.simpleExplain}\n\nClick one of the common doubts below or ask me whatever feels fuzzy!`;
+    chips = [
+      ...(a.faqs || []).map((f) => f.q),
+      "What's the other side of this issue?",
+      "Give me 2 simple things I can say about this"
+    ];
+  } else if (ctx.type === "upgrade") {
+    const u = ctx.item;
+    titleEl.textContent = "Phrasing Upgrade";
+    intro = `Here's why the second sentence lands stronger:\n\n${u.simpleExplain}\n\nAny doubts on how to adapt this style to your own voice?`;
+    chips = ["Why are hedge words like 'basically' bad?", "Give me another simple example"];
+  } else if (ctx.type === "model") {
+    const m = ctx.item;
+    titleEl.textContent = m.name;
+    intro = `Think of "${m.name}" like this:\n\n${m.simpleExplain}\n\nWant to see how you'd use it in daily life or news? Ask away!`;
+    chips = ["How do I use this in everyday life?", "Where can I read more about this?"];
+  } else if (ctx.type === "headline") {
+    const h = ctx.item;
+    titleEl.textContent = "Live Headline";
+    intro = `You clicked on: "${h.title}" (${h.source}).\n\nTell me what part feels confusing, or click "Copy doubt for Gemini/ChatGPT" (or add a Gemini key) and I'll break down the backstory in plain English!`;
+    chips = ["Explain what's happening simply", "Why should regular people care?"];
+  } else {
+    titleEl.textContent = "Ask any doubt";
+    intro = `Hey! Ask me anything about a word, a current affair, how to phrase something clearly, or what to read next. No question is too basic.`;
+    chips = [
+      "How do I stop saying 'um' and 'basically'?",
+      "How do I start reading more consistently?",
+      "How can I sound smarter without using big words?"
+    ];
+  }
+
+  doubtHistory.push({ role: "assistant", text: intro });
+  renderDoubtMessages();
+  renderDoubtChips(chips);
+  document.getElementById("doubt-input").focus();
+}
+
+function renderDoubtMessages() {
+  const box = document.getElementById("doubt-messages");
+  box.innerHTML = doubtHistory
+    .map(
+      (m) => `
+      <div class="chat-msg ${m.role === "user" ? "user" : "assistant"}">
+        <div class="chat-bubble">${escapeHtml(m.text)}</div>
+      </div>
+    `
+    )
+    .join("");
+  box.scrollTop = box.scrollHeight;
+}
+
+function renderDoubtChips(chips) {
+  const box = document.getElementById("doubt-chips");
+  box.innerHTML = chips
+    .slice(0, 4)
+    .map((c) => `<button class="chip-btn" type="button">${escapeHtml(c)}</button>`)
+    .join("");
+  box.querySelectorAll(".chip-btn").forEach((btn) => {
+    btn.addEventListener("click", () => handleDoubtSubmit(btn.textContent));
+  });
+}
+
+function buildLocalDoubtReply(question, ctx) {
+  const q = question.toLowerCase();
+
+  if (ctx?.type === "word") {
+    const w = ctx.item;
+    const matchedFaq = (w.faqs || []).find((f) => f.q.toLowerCase() === q);
+    if (matchedFaq) return matchedFaq.a;
+    if (q.includes("casual") || q.includes("conversation") || q.includes("dialogue") || q.includes("example")) {
+      const lines = (w.dialogue || []).map((d) => `${d.speaker}: "${d.text}"`).join("\n");
+      return `Here's how "${w.word}" sounds naturally between two friends:\n\n${lines || w.example}\n\nWant to try writing your own sentence?`;
+    }
+    if (q.includes("test") || q.includes("fill")) {
+      return `Try finishing this sentence out loud or in chat:\n\n"Everyone missed the real problem, so her question felt really ________." (Answer: ${w.word} — or try making your own!)`;
+    }
+    if (q.includes("simple") || q.includes("mean")) {
+      return `In everyday words: ${w.simpleExplain}\n\nQuick tip: ${w.nuance}`;
+    }
+    return `Good question! Here's the quick breakdown for "${w.word}":\n• Plain meaning: ${w.simpleExplain}\n• Example: "${w.example}"\n• Tip: ${w.nuance}\n\n(If you want an open-ended back-and-forth AI answer to "${question}", add a free Gemini key in the Master Prompt tab or click "Copy doubt for Gemini/ChatGPT" below!)`;
+  }
+
+  if (ctx?.type === "affair") {
+    const a = ctx.item;
+    const matchedFaq = (a.faqs || []).find((f) => f.q.toLowerCase() === q);
+    if (matchedFaq) return matchedFaq.a;
+    if (q.includes("other side") || q.includes("steelman") || q.includes("critics")) {
+      return `Great instinct to check the other side! Here's the strongest counterargument:\n\n${a.steelman}`;
+    }
+    if (q.includes("say") || q.includes("talking") || q.includes("conversation")) {
+      return `Two easy things you can bring up naturally:\n\n1. ${a.talkingPoints[0]}\n2. ${a.talkingPoints[1] || a.whyItMatters}`;
+    }
+    if (q.includes("simple") || q.includes("plain") || q.includes("matter")) {
+      return `Here's the simple version:\n\n${a.simpleExplain}\n\nAnd why it affects real life: ${a.whyItMatters}`;
+    }
+    return `Here's what helps clarify "${a.title}":\n\n${a.simpleExplain}\n\nIf you'd like to dive deeper, check the real article by ${a.article?.source || "the source"} on the card—or add a Gemini key in the Prompt tab to ask custom follow-ups!`;
+  }
+
+  if (ctx?.type === "upgrade") {
+    return `Hedge words like "basically", "kind of", and "really" tell the listener "I'm not fully sure of my own point." Replacing them with one clear reason makes you sound calm and trustworthy right away.`;
+  }
+
+  if (ctx?.type === "model") {
+    return `${ctx.item.simpleExplain}\n\nReal-life example: ${ctx.item.application}`;
+  }
+
+  if (q.includes("um") || q.includes("basically") || q.includes("filler")) {
+    return `The #1 trick to kill "um" and "basically": replace them with a 1-second silent pause! Silence feels long to you, but to listeners it makes you look thoughtful and composed.`;
+  }
+  if (q.includes("reading") || q.includes("consistent") || q.includes("voracious")) {
+    return `Don't force yourself through boring 500-page books! Start with one 5-minute essay you're genuinely curious about (check the Real Articles in Current Affairs or Paul Graham's essays) and write 1 sentence about what surprised you.`;
+  }
+  if (q.includes("big words") || q.includes("smart")) {
+    return `Great speakers use simple words 95% of the time! Clarity beats complexity. Just learn 1 precision word a day (like "pragmatic" or "nuanced") and use it only when it says in 1 word what would take 6.`;
+  }
+
+  return `That's a great doubt! For open-ended questions like "${question}", paste your free Gemini API key in the **Master Prompt & AI Coach** tab for live AI replies—or click **Copy doubt for Gemini/ChatGPT** right below to paste it straight into your AI chat!`;
+}
+
+async function handleDoubtSubmit(rawText) {
+  const question = rawText.trim();
+  if (!question) return;
+
+  doubtHistory.push({ role: "user", text: question });
+  renderDoubtMessages();
+  document.getElementById("doubt-input").value = "";
+
+  const key = state.geminiKey.trim();
+  if (!key) {
+    const reply = buildLocalDoubtReply(question, activeDoubtContext);
+    doubtHistory.push({ role: "assistant", text: reply });
+    renderDoubtMessages();
+    return;
+  }
+
+  doubtHistory.push({ role: "assistant", text: "Thinking…" });
+  renderDoubtMessages();
+
+  const contextSummary = activeDoubtContext?.item
+    ? JSON.stringify(activeDoubtContext.item)
+    : "General communication, vocabulary, current affairs, and voracious reading mentor.";
+
+  const systemText = `You are a warm, friendly Intellectual Mentor having a casual, clear conversation.
+Rule 1: Explain everything in simple everyday English with relatable analogies.
+Rule 2: Keep replies concise (3-6 sentences max) and invite follow-up doubts naturally.
+Current topic context: ${contextSummary}`;
+
+  const contents = doubtHistory
+    .slice(0, -1)
+    .map((m) => ({
+      role: m.role === "user" ? "user" : "model",
+      parts: [{ text: m.text }]
+    }));
+
+  try {
+    const resp = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemText }] },
+          contents
+        })
+      }
+    );
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data?.error?.message || `HTTP ${resp.status}`);
+    const text =
+      data?.candidates?.[0]?.content?.parts?.map((p) => p.text).join("\n") || "I didn't catch that—try rephrasing?";
+    doubtHistory[doubtHistory.length - 1] = { role: "assistant", text };
+  } catch (err) {
+    doubtHistory[doubtHistory.length - 1] = {
+      role: "assistant",
+      text: `${buildLocalDoubtReply(question, activeDoubtContext)}\n\n(Note: Gemini API returned "${err.message}")`
+    };
+  }
+  renderDoubtMessages();
+}
+
+// Master Prompt & Multi-turn AI Coach
 function renderPromptStudio() {
   const { focus, time, tone, interests } = state.promptConfig;
   document.getElementById("cfg-focus").value = focus;
@@ -798,6 +1082,30 @@ function renderPromptStudio() {
   });
 }
 
+function renderCoachMessages() {
+  const box = document.getElementById("coach-chat-messages");
+  if (!coachHistory.length) {
+    box.innerHTML = `
+      <div class="chat-msg assistant">
+        <div class="chat-bubble">
+          Hey! Whenever you add your free Gemini API key above, we can chat back-and-forth here—ask doubts, break down real articles in plain English, or practice speaking one bit at a time.
+        </div>
+      </div>
+    `;
+    return;
+  }
+  box.innerHTML = coachHistory
+    .map(
+      (m) => `
+      <div class="chat-msg ${m.role === "user" ? "user" : "assistant"}">
+        <div class="chat-bubble">${escapeHtml(m.text)}</div>
+      </div>
+    `
+    )
+    .join("");
+  box.scrollTop = box.scrollHeight;
+}
+
 async function copyText(text, toastMsg = "Copied to clipboard!") {
   try {
     await navigator.clipboard.writeText(text);
@@ -809,22 +1117,30 @@ async function copyText(text, toastMsg = "Copied to clipboard!") {
 
 async function runGeminiCoach() {
   const key = state.geminiKey.trim();
-  const userMsg = document.getElementById("coach-user-input").value.trim();
+  const inputEl = document.getElementById("coach-user-input");
+  const userMsg = inputEl.value.trim();
   const status = document.getElementById("coach-status");
-  const out = document.getElementById("coach-response");
 
   if (!key) {
     showToast("Add your Gemini API key first, or copy the Master Prompt on the left.");
     return;
   }
   if (!userMsg) {
-    showToast("Enter a message or click one of the quick presets.");
+    showToast("Type a message or click one of the quick presets.");
     return;
   }
 
+  coachHistory.push({ role: "user", text: userMsg });
+  inputEl.value = "";
+  renderCoachMessages();
+
   const systemPrompt = buildMasterPrompt(state.promptConfig);
   status.textContent = "Thinking…";
-  out.textContent = "";
+
+  const contents = coachHistory.map((m) => ({
+    role: m.role === "user" ? "user" : "model",
+    parts: [{ text: m.text }]
+  }));
 
   try {
     const resp = await fetch(
@@ -834,7 +1150,7 @@ async function runGeminiCoach() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: systemPrompt }] },
-          contents: [{ role: "user", parts: [{ text: userMsg }] }]
+          contents
         })
       }
     );
@@ -844,8 +1160,9 @@ async function runGeminiCoach() {
     }
     const text =
       data?.candidates?.[0]?.content?.parts?.map((p) => p.text).join("\n") || "No response text returned.";
-    out.textContent = text;
-    status.textContent = "Response ready.";
+    coachHistory.push({ role: "assistant", text });
+    renderCoachMessages();
+    status.textContent = "Your turn—ask a doubt or reply below!";
   } catch (err) {
     status.textContent = `Error: ${err.message}`;
   }
@@ -857,6 +1174,24 @@ function bindEvents() {
     state.theme = state.theme === "dark" ? "light" : "dark";
     saveState();
     applyTheme();
+  });
+
+  document.getElementById("open-doubt-top").addEventListener("click", () => openDoubtDrawer({ type: "general", item: null }));
+  document.getElementById("doubt-close-btn").addEventListener("click", () => {
+    document.getElementById("doubt-drawer").hidden = true;
+  });
+  document.getElementById("doubt-reset-btn").addEventListener("click", () => {
+    openDoubtDrawer(activeDoubtContext || { type: "general", item: null });
+  });
+  document.getElementById("doubt-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    handleDoubtSubmit(document.getElementById("doubt-input").value);
+  });
+  document.getElementById("doubt-copy-btn").addEventListener("click", () => {
+    const topicLabel = document.getElementById("doubt-topic-title").textContent;
+    const lastUser = [...doubtHistory].reverse().find((m) => m.role === "user")?.text || "[Write your doubt here]";
+    const snippet = `Explain "${topicLabel}" to me in simple, everyday English like a friendly conversation. My doubt is: ${lastUser}\n(Give an analogy, keep it brief, and ask if I have any follow-up doubts.)`;
+    copyText(snippet, "Doubt prompt copied—paste into Gemini or ChatGPT!");
   });
 
   document.querySelectorAll(".nav-tab").forEach((btn) => {
@@ -1003,19 +1338,25 @@ function bindEvents() {
     showToast(state.geminiKey ? "Gemini key saved locally in browser." : "Gemini key cleared.");
   });
 
+  document.getElementById("coach-clear-btn").addEventListener("click", () => {
+    coachHistory = [];
+    renderCoachMessages();
+    document.getElementById("coach-status").textContent = "Started a fresh conversation.";
+  });
+
   document.querySelectorAll(".coach-preset").forEach((btn) => {
     btn.addEventListener("click", () => {
       const preset = btn.dataset.preset;
       const input = document.getElementById("coach-user-input");
       if (preset === "briefing") {
-        input.value = "Start today's interactive 15-minute session (Step 1: Current Affair + Step 2: 2 Vocabulary Words).";
+        input.value = "Start Bit 1 only—share one real topic or article in plain English with a simple analogy, then ask me for my thoughts or doubts.";
       } else if (preset === "critique") {
         const draft = document.getElementById("gym-response").value.trim();
         input.value = draft
-          ? `Critique my Communication Gym draft for clarity, structure, and vocabulary, then rewrite it at an executive standard:\n\n"${draft}"`
-          : "Give me an impromptu speaking prompt and grade my response after I reply.";
+          ? `Coach me warmly on my Communication Gym draft—what worked well, where did I sound unsure, and how would you say it simply?\n\n"${draft}"`
+          : "Give me an easy 60-second question to practice, then wait for my reply.";
       } else if (preset === "debate") {
-        input.value = "Give me a nuanced current-affairs claim and challenge me to defend or steelman one side.";
+        input.value = "Share a real current-affairs debate in 3 simple sentences and ask what side I lean toward, so we can talk it through.";
       }
       runGeminiCoach();
     });
@@ -1045,6 +1386,7 @@ function init() {
   renderAffairs();
   renderLexicon();
   renderPromptStudio();
+  renderCoachMessages();
 }
 
 bindEvents();

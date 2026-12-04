@@ -5,8 +5,23 @@ export const VOCABULARY = [
     pos: "adjective",
     theme: "Analytical",
     definition: "Having a ready insight into and understanding of complex things; keenly perceptive.",
-    nuance: "Stronger and more intellectual than 'smart'—praises someone who spots the hidden mechanism others miss.",
-    example: "Her perspicacious critique cut straight past the surface metrics to the flaw in our pricing model."
+    simpleExplain: "Think of someone who walks into a messy room and immediately spots the one cable that's unplugged. It's not just being 'smart'—it's noticing the hidden detail everyone else missed.",
+    nuance: "Use it to praise sharp insight, not bookish trivia. Don't call a math calculator perspicacious—use it for people, questions, or critiques.",
+    example: "Her perspicacious critique cut straight past the surface metrics to the flaw in our pricing model.",
+    dialogue: [
+      { speaker: "Friend", text: "Everyone blamed the marketing team for low sales, but Maya immediately asked if our checkout button was broken on mobile." },
+      { speaker: "You", text: "That's a perspicacious catch—she looked right past the noise." }
+    ],
+    faqs: [
+      {
+        q: "How is this different from just saying 'smart' or 'clever'?",
+        a: "'Smart' is broad. 'Perspicacious' specifically means someone sees through confusion to the real cause—like a detective spotting the clue everyone walked past."
+      },
+      {
+        q: "Is it too formal for casual chat?",
+        a: "It's slightly elevated, so save it for moments when you genuinely want to compliment sharp thinking in a meeting, essay, or thoughtful conversation."
+      }
+    ]
   },
   {
     word: "Cogent",
@@ -14,8 +29,23 @@ export const VOCABULARY = [
     pos: "adjective",
     theme: "Persuasion",
     definition: "Clear, logical, and convincing.",
-    nuance: "Use to describe an argument, summary, or rebuttal that leaves little room for confusion.",
-    example: "He offered a cogent three-minute defense of the policy shift that won over the skeptical board."
+    simpleExplain: "When someone explains a messy topic in 30 seconds and you think, 'Oh! That actually makes total sense'—that explanation was cogent.",
+    nuance: "You use 'cogent' for arguments, reasons, and summaries—not for people or feelings.",
+    example: "He offered a cogent three-minute defense of the policy shift that won over the skeptical board.",
+    dialogue: [
+      { speaker: "Colleague", text: "Did you read Sam's memo on why we should delay the launch?" },
+      { speaker: "You", text: "Yes—even though I disagreed at first, his points were so cogent that I changed my mind." }
+    ],
+    faqs: [
+      {
+        q: "Can I call a person 'cogent'?",
+        a: "Usually it describes the *argument* ('a cogent point', 'a cogent summary'), though people occasionally say 'a cogent speaker' to mean they argue clearly."
+      },
+      {
+        q: "What's a simple synonym?",
+        a: "'Convincing and well-structured'—cogent packs both ideas into one crisp word."
+      }
+    ]
   },
   {
     word: "Laconic",
@@ -23,8 +53,19 @@ export const VOCABULARY = [
     pos: "adjective",
     theme: "Precision",
     definition: "Using very few words; concise to the point of seeming pithy or mysterious.",
-    nuance: "Named after Laconia (Sparta). Great when praising economy of language over rambling.",
-    example: "Her laconic reply—'Ship the core, cut the noise'—settled an hour-long debate."
+    simpleExplain: "Say a friend asks if you liked a three-hour movie and you just answer: 'Great cinematography. Terrible ending.' That's laconic—short, dry, and packed with meaning.",
+    nuance: "Named after Laconia (Sparta), famous for ultra-short replies. It's a compliment when brevity sounds confident, not rude.",
+    example: "Her laconic reply—'Ship the core, cut the noise'—settled an hour-long debate.",
+    dialogue: [
+      { speaker: "Friend", text: "Did the CEO say much about the competitor's announcement?" },
+      { speaker: "You", text: "Very laconic—she just smiled and said, 'Let's see their retention numbers in six months.'" }
+    ],
+    faqs: [
+      {
+        q: "Wait—is 'laconic' the same as being shy or quiet?",
+        a: "Not quite! Shyness means holding back; being laconic means choosing few words deliberately so every word hits harder."
+      }
+    ]
   },
   {
     word: "Nuanced",
@@ -32,8 +73,19 @@ export const VOCABULARY = [
     pos: "adjective",
     theme: "Diplomacy",
     definition: "Characterized by subtle shades of meaning, complexity, or expression.",
-    nuance: "Signals intellectual maturity: you reject simplistic black-and-white framing.",
-    example: "Public debates on automation need a more nuanced view than pure utopia or pure panic."
+    simpleExplain: "Most internet arguments treat things as 100% good or 100% evil. A nuanced take says, 'Wait—there are trade-offs here, and both sides have a point.'",
+    nuance: "Using 'nuanced' signals maturity and fairness in debates.",
+    example: "Public debates on automation need a more nuanced view than pure utopia or pure panic.",
+    dialogue: [
+      { speaker: "Friend", text: "So do you think remote work is amazing or terrible?" },
+      { speaker: "You", text: "It's nuanced—great for deep solo work and families, harder for mentoring junior hires." }
+    ],
+    faqs: [
+      {
+        q: "How can I make my own opinions sound more nuanced?",
+        a: "Try this simple template: 'While X is genuinely helpful for [group A], it creates [trade-off B] unless we account for [C].'"
+      }
+    ]
   },
   {
     word: "Ephemeral",
@@ -41,8 +93,19 @@ export const VOCABULARY = [
     pos: "adjective",
     theme: "Precision",
     definition: "Lasting for a very short time; fleeting.",
-    nuance: "Ideal for contrasting viral trends or short-term hype against durable value.",
-    example: "Social media outrage is notoriously ephemeral, whereas institutional trust erodes slowly."
+    simpleExplain: "Like morning fog, a viral meme, or a New Year's gym rush in January—it's here intensely for a moment and gone before you know it.",
+    nuance: "Great for contrasting short-term hype against things that actually endure.",
+    example: "Social media outrage is notoriously ephemeral, whereas institutional trust erodes slowly.",
+    dialogue: [
+      { speaker: "Friend", text: "Remember when everyone talked about that app nonstop last month?" },
+      { speaker: "You", text: "Yeah, internet hype is so ephemeral—most trends barely survive a season." }
+    ],
+    faqs: [
+      {
+        q: "How do I pronounce it naturally?",
+        a: "Say 'uh-FEM-er-ul' (stress on FEM)."
+      }
+    ]
   },
   {
     word: "Ubiquitous",
@@ -50,8 +113,19 @@ export const VOCABULARY = [
     pos: "adjective",
     theme: "Analytical",
     definition: "Present, appearing, or found everywhere simultaneously.",
-    nuance: "Cleaner than saying 'everywhere these days' when discussing technology or cultural norms.",
-    example: "Algorithmic feeds have become so ubiquitous that we rarely notice how they curate our attention."
+    simpleExplain: "Instead of saying 'smartphones are everywhere these days', 'ubiquitous' captures that something has blended so deeply into daily life that you almost stop noticing it.",
+    nuance: "Pairs wonderfully with technology, habits, or cultural symbols.",
+    example: "Algorithmic feeds have become so ubiquitous that we rarely notice how they curate our attention.",
+    dialogue: [
+      { speaker: "Friend", text: "Do people even carry paper boarding passes anymore?" },
+      { speaker: "You", text: "Rarely—QR codes are pretty much ubiquitous at airports now." }
+    ],
+    faqs: [
+      {
+        q: "What's an easy trick to remember the meaning?",
+        a: "Think 'Ubi-quitous' = 'Everywhere you quit looking, it's still there!'"
+      }
+    ]
   },
   {
     word: "Pragmatic",
@@ -59,8 +133,19 @@ export const VOCABULARY = [
     pos: "adjective",
     theme: "Diplomacy",
     definition: "Dealing with things sensibly and realistically based on practical outcomes rather than pure theory.",
-    nuance: "Positions you as grounded and solutions-oriented in contentious discussions.",
-    example: "We took a pragmatic approach: deploy the pilot in two cities before rewriting national regulations."
+    simpleExplain: "A perfectionist argues about how things *should* work in an ideal world. A pragmatic person asks, 'What actually works in the real world right now?'",
+    nuance: "Positions you as grounded, practical, and focused on results.",
+    example: "We took a pragmatic approach: deploy the pilot in two cities before rewriting national regulations.",
+    dialogue: [
+      { speaker: "Teammate", text: "We could rebuild the entire database from scratch, or patch the bottleneck this week." },
+      { speaker: "You", text: "Let's be pragmatic—fix the bottleneck now so customers aren't stuck, then plan the redesign." }
+    ],
+    faqs: [
+      {
+        q: "Does 'pragmatic' mean giving up on ideals?",
+        a: "No! It means pairing your ideals with realistic steps that actually work under real-world limits."
+      }
+    ]
   },
   {
     word: "Trenchant",
@@ -68,8 +153,19 @@ export const VOCABULARY = [
     pos: "adjective",
     theme: "Persuasion",
     definition: "Vigorous, incisive, and sharp in expression or style.",
-    nuance: "Compliments commentary or prose that slices cleanly to the truth.",
-    example: "The economist's trenchant essay exposed how cheap credit masked stagnant productivity."
+    simpleExplain: "Imagine a knife slicing cleanly through bread—a trenchant remark slices straight through fluff to expose the real truth.",
+    nuance: "Use it for commentary, questions, or essays that are bold and razor-sharp.",
+    example: "The economist's trenchant essay exposed how cheap credit masked stagnant productivity.",
+    dialogue: [
+      { speaker: "Friend", text: "What did you think of that article?" },
+      { speaker: "You", text: "Really trenchant—it called out the exact incentive problem in two paragraphs." }
+    ],
+    faqs: [
+      {
+        q: "When should I avoid using 'trenchant'?",
+        a: "Avoid it for gentle, comforting, or polite remarks—'trenchant' always has a sharp, direct edge."
+      }
+    ]
   },
   {
     word: "Equivocal",
@@ -77,8 +173,19 @@ export const VOCABULARY = [
     pos: "adjective",
     theme: "Precision",
     definition: "Open to more than one interpretation; deliberately ambiguous or uncertain.",
-    nuance: "Useful when calling out vague corporate or political statements that dodge commitment.",
-    example: "The spokesperson gave an equivocal answer that neither confirmed nor denied the merger."
+    simpleExplain: "When you ask someone 'Are you coming to dinner?' and they say 'Well, I'll definitely try my best depending on how the evening unfolds'—that's an equivocal answer.",
+    nuance: "Often implies someone is dodging a clear 'yes' or 'no'.",
+    example: "The spokesperson gave an equivocal answer that neither confirmed nor denied the merger.",
+    dialogue: [
+      { speaker: "Friend", text: "Did your landlord agree to fix the heater?" },
+      { speaker: "You", text: "He was totally equivocal—lots of 'we'll look into it soon,' zero actual date." }
+    ],
+    faqs: [
+      {
+        q: "What is the opposite of equivocal?",
+        a: "'Unequivocal'—meaning crystal clear, with zero doubt! E.g., 'She gave an unequivocal yes.'"
+      }
+    ]
   },
   {
     word: "Magnanimous",
@@ -86,8 +193,19 @@ export const VOCABULARY = [
     pos: "adjective",
     theme: "Diplomacy",
     definition: "Generous or forgiving, especially toward a rival or someone less powerful.",
-    nuance: "Signals poise and high character—especially after winning an argument or competition.",
-    example: "In her concession speech, she was remarkably magnanimous, urging supporters to back the transition."
+    simpleExplain: "Picture winning a tough debate or game and, instead of gloating, praising your opponent's effort. Being big-hearted when you don't have to be.",
+    nuance: "Signals poise, confidence, and high character.",
+    example: "In her concession speech, she was remarkably magnanimous, urging supporters to back the transition.",
+    dialogue: [
+      { speaker: "Friend", text: "After he got promoted over his rival, he credited his rival's research in front of the whole team." },
+      { speaker: "You", text: "That's genuinely magnanimous." }
+    ],
+    faqs: [
+      {
+        q: "Can I use it for small everyday favors?",
+        a: "Usually it fits situations involving forgiveness, rivalry, or grace under power—not just lending someone a pen."
+      }
+    ]
   },
   {
     word: "Ameliorate",
@@ -95,8 +213,19 @@ export const VOCABULARY = [
     pos: "verb",
     theme: "Policy",
     definition: "To make something bad, painful, or unsatisfactory better or more tolerable.",
-    nuance: "Notice: you ameliorate a *problem*, not a good situation (don't say 'ameliorate profits').",
-    example: "Targeted transit subsidies can ameliorate the cost-of-living squeeze on outer-ring commuters."
+    simpleExplain: "You can't 'ameliorate' a great party—you only ameliorate a *problem* (like traffic, poverty, or stress) by softening its impact.",
+    nuance: "A staple in policy, economics, and thoughtful news writing.",
+    example: "Targeted transit subsidies can ameliorate the cost-of-living squeeze on outer-ring commuters.",
+    dialogue: [
+      { speaker: "Friend", text: "Will planting more street trees actually stop summer heatwaves?" },
+      { speaker: "You", text: "It won't stop them, but shade can noticeably ameliorate street-level heat in dense neighborhoods." }
+    ],
+    faqs: [
+      {
+        q: "What's the biggest mistake people make with this word?",
+        a: "Saying 'ameliorate the economy' when they mean 'boost'—you ameliorate a *bad* thing like 'economic hardship', not a neutral or good thing."
+      }
+    ]
   },
   {
     word: "Juxtapose",
@@ -104,8 +233,19 @@ export const VOCABULARY = [
     pos: "verb",
     theme: "Analytical",
     definition: "To place two contrasting ideas, images, or facts side by side for comparison or effect.",
-    nuance: "A favorite tool of persuasive speakers to highlight hypocrisy or irony without lecturing.",
-    example: "The documentary juxtaposed lavish corporate retreats with footage of shuttered factory towns."
+    simpleExplain: "Put a photo of a luxury skyscraper right next to a crumbling subway station—putting them side by side makes the contrast jump out without needing a lecture.",
+    nuance: "A persuasive speaker's secret weapon for highlighting irony or trade-offs.",
+    example: "The documentary juxtaposed lavish corporate retreats with footage of shuttered factory towns.",
+    dialogue: [
+      { speaker: "Friend", text: "Why did the journalist start with the CEO's bonus before mentioning the layoffs?" },
+      { speaker: "You", text: "She juxtaposed those two facts to let the contrast speak for itself." }
+    ],
+    faqs: [
+      {
+        q: "Can you juxtapose two *ideas* in speech, not just images?",
+        a: "Yes! Comparing two contrasting stats or claims back-to-back is a classic way to juxtapose ideas."
+      }
+    ]
   },
   {
     word: "Zeitgeist",
@@ -113,17 +253,19 @@ export const VOCABULARY = [
     pos: "noun",
     theme: "Culture",
     definition: "The defining spirit, mood, or intellectual climate of a particular historical era.",
-    nuance: "Helps you zoom out from an isolated news story to describe a broader generational shift.",
-    example: "Skepticism toward endless screen time has steadily entered the cultural zeitgeist."
-  },
-  {
-    word: "Paradigm",
-    phonetic: "/ˈpær.ə.daɪm/",
-    pos: "noun",
-    theme: "Analytical",
-    definition: "A fundamental model, framework, or pattern of thinking.",
-    nuance: "Use sparingly and accurately—reserve it for genuine structural shifts, not minor software updates.",
-    example: "Distributed clean grids are forcing utilities to abandon a century-old centralized paradigm."
+    simpleExplain: "It literally means 'time-spirit' in German—the general vibe or shared mood of a decade (like optimism in one era, or digital burnout in another).",
+    nuance: "Helps you zoom out from one random headline to describe a bigger cultural shift.",
+    example: "Skepticism toward endless screen time has steadily entered the cultural zeitgeist.",
+    dialogue: [
+      { speaker: "Friend", text: "Why are dumbphones and analog hobbies suddenly popping up everywhere?" },
+      { speaker: "You", text: "Logging off has really become part of the zeitgeist lately." }
+    ],
+    faqs: [
+      {
+        q: "How do I say it?",
+        a: "Say 'ZITE-guyst' (like 'kite' + 'heist' with a g)."
+      }
+    ]
   },
   {
     word: "Salient",
@@ -131,35 +273,19 @@ export const VOCABULARY = [
     pos: "adjective",
     theme: "Precision",
     definition: "Most noticeable, relevant, or important in a given context.",
-    nuance: "Great opening phrase in meetings: 'The most salient point here is...'",
-    example: "While the report spans ninety pages, its most salient finding sits in a single chart on page four."
-  },
-  {
-    word: "Ostensibly",
-    phonetic: "/ɒˈsten.sə.bli/",
-    pos: "adverb",
-    theme: "Persuasion",
-    definition: "Apparently or purportedly, though perhaps not actually.",
-    nuance: "Polite yet razor-sharp way to distinguish stated motives from real incentives.",
-    example: "The fee was ostensibly introduced for security, though it mainly protects incumbent platforms."
-  },
-  {
-    word: "Catalyst",
-    phonetic: "/ˈkæt.əl.ɪst/",
-    pos: "noun",
-    theme: "Analytical",
-    definition: "An event or person that precipitates rapid change or action.",
-    nuance: "Cleaner metaphor than 'sparked a lot of things' when tracing cause and effect.",
-    example: "Rising energy prices acted as a catalyst for industrial heat-pump adoption across Europe."
-  },
-  {
-    word: "Disparate",
-    phonetic: "/ˈdɪs.pər.ət/",
-    pos: "adjective",
-    theme: "Precision",
-    definition: "Essentially different in kind; not easily compared or unified.",
-    nuance: "Useful when synthesizing messy research or cross-disciplinary reading.",
-    example: "A voracious reader connects disparate ideas from economics, biology, and history."
+    simpleExplain: "When you read a 20-page report and someone asks 'Okay, what actually matters here?'—the 2 points that jump off the page are the salient points.",
+    nuance: "Amazing opening phrase in meetings: 'The most salient point here is...'",
+    example: "While the report spans ninety pages, its most salient finding sits in a single chart on page four.",
+    dialogue: [
+      { speaker: "Manager", text: "We only have two minutes left—what's the takeaway from the user interviews?" },
+      { speaker: "You", text: "The most salient finding is that 70% of drop-offs happen before users even reach pricing." }
+    ],
+    faqs: [
+      {
+        q: "Does 'salient' just mean 'important'?",
+        a: "It means *stands out as the most relevant right now*—so it helps you filter signal from noise."
+      }
+    ]
   },
   {
     word: "Voracious",
@@ -167,8 +293,19 @@ export const VOCABULARY = [
     pos: "adjective",
     theme: "Culture",
     definition: "Having an insatiable appetite for an activity or pursuit, especially reading and learning.",
-    nuance: "Positive when applied to curiosity; implies active hunger rather than passive scrolling.",
-    example: "Charlie Munger famously credited his judgment to being a voracious, lifelong reader."
+    simpleExplain: "Like being genuinely hungry for ideas—not skimming headlines out of boredom, but reading and asking questions because your curiosity won't sit still.",
+    nuance: "Positive when applied to curiosity, reading, and learning.",
+    example: "Charlie Munger famously credited his judgment to being a voracious, lifelong reader.",
+    dialogue: [
+      { speaker: "Friend", text: "How do you always seem to have an interesting angle on everything?" },
+      { speaker: "You", text: "I'm trying to be a more voracious reader—even 15 pages a day compounds fast." }
+    ],
+    faqs: [
+      {
+        q: "How do I actually become a voracious reader if I get distracted?",
+        a: "Start small with essays you're genuinely curious about, keep a 1-sentence takeaway log, and ask doubts—curiosity grows when reading feels like a conversation."
+      }
+    ]
   },
   {
     word: "Equanimity",
@@ -176,41 +313,52 @@ export const VOCABULARY = [
     pos: "noun",
     theme: "Diplomacy",
     definition: "Mental calmness, composure, and evenness of temper, especially under stress.",
-    nuance: "Describes executive presence under fire far better than 'staying chill'.",
-    example: "She fielded hostile press questions with rare equanimity, never once raising her voice."
+    simpleExplain: "Staying steady and calm when everyone else is panicking or snapping—not pretending nothing is wrong, just keeping your balance.",
+    nuance: "Describes calm leadership under pressure far better than 'staying chill'.",
+    example: "She fielded hostile press questions with rare equanimity, never once raising her voice.",
+    dialogue: [
+      { speaker: "Friend", text: "How did you stay so calm when the server crashed mid-demo?" },
+      { speaker: "You", text: "Trying to practice equanimity—panicking never fixes a bug faster." }
+    ],
+    faqs: [
+      {
+        q: "Is equanimity the same as not caring?",
+        a: "Not at all! You care deeply, you just refuse to let stress hijack your tone or judgment."
+      }
+    ]
   }
 ];
 
 export const PHRASING_UPGRADES = [
   {
     weak: "I basically think this new AI policy is really good because it kind of helps small businesses a lot.",
-    strong: "This AI policy is pragmatic: it lowers compliance friction for small firms while preserving safety guardrails.",
-    lesson: "Cut hedge words ('basically', 'really', 'kind of', 'a lot') and state the exact mechanism."
+    strong: "This AI policy is pragmatic: it lowers compliance friction for small firms while keeping safety guardrails intact.",
+    simpleExplain: "Words like 'basically', 'really', and 'kind of' act like static on a radio—they make a good point sound unsure. Cutting them and naming the *how* ('lowers compliance friction') makes people lean in.",
+    lesson: "Cut hedge words and name the exact mechanism."
   },
   {
     weak: "There are a lot of different reasons why global trade is changing right now.",
-    strong: "Three forces are reshaping global trade: supply-chain resilience, industrial subsidies, and digital services.",
-    lesson: "Replace vague plurals ('a lot of different reasons') with a numbered preview so listeners can track your logic."
+    strong: "Three forces are reshaping global trade: supply-chain security, government subsidies, and digital services.",
+    simpleExplain: "When you give a listener a number ('Three forces...'), their brain relaxes because it has a map of where you're going.",
+    lesson: "Replace vague plurals with a numbered preview."
   },
   {
     weak: "Let's agree to disagree because your point doesn't make sense to me.",
-    strong: "I see why you prioritize speed here; my concern is the downstream maintenance cost. How should we weigh those two?",
-    lesson: "Steelman the other person's core value before introducing your constraint, then ask a narrowing question."
+    strong: "I see why speed is your priority here; my worry is the long-term maintenance cost. How should we balance those two?",
+    simpleExplain: "Showing the other person you actually understood their priority stops them from getting defensive—now you're solving a puzzle together instead of fighting.",
+    lesson: "Validate their core priority before introducing your constraint."
   },
   {
     weak: "Sorry, I don't know much about economics, so I might be wrong, but...",
-    strong: "From an operational perspective, here is how I read the incentive structure—correct me if the macro data differs.",
-    lesson: "Drop self-deprecating disclaimers. Frame your vantage point clearly and invite precision."
+    strong: "Looking at it from a day-to-day user angle, here is how I see the trade-off—feel free to add the macro data.",
+    simpleExplain: "Never apologize before sharing a thought! Simply state the lens you're speaking from—it sounds confident and honest at the same time.",
+    lesson: "Drop self-deprecating disclaimers; state your vantage point clearly."
   },
   {
     weak: "Reading a bunch of random articles keeps me informed.",
-    strong: "Curating longform journalism alongside primary data keeps my worldview grounded beyond breaking headlines.",
-    lesson: "Use concrete verbs ('curating', 'synthesizing') and contrast signal against noise."
-  },
-  {
-    weak: "The meeting went on forever and we didn't decide anything.",
-    strong: "We surfaced strong perspectives, though we left without an owner or decision deadline—let's lock both in the next two minutes.",
-    lesson: "Diagnose the missing element constructively rather than venting."
+    strong: "Pairing one deep essay a week with a quick daily briefing keeps me informed without drowning in breaking-news noise.",
+    simpleExplain: "Random scrolling feels busy, but curating *depth + breadth* makes you remember what you read and connect ideas in conversation.",
+    lesson: "Contrast intentional curation against passive scrolling."
   }
 ];
 
@@ -218,32 +366,46 @@ export const MENTAL_MODELS = [
   {
     name: "Second-Order Thinking",
     summary: "Ask not just 'What happens next?' but 'And then what happens after that?'",
-    application: "In current affairs, tariffs may protect domestic factories in step one, while raising input costs for downstream manufacturers in step two."
+    simpleExplain: "First-order thinking says: 'Traffic is bad, let's widen the highway!' Second-order thinking asks: 'Wait—if the highway is wider, will more people buy cars and fill it back up in two years?' Always look two moves ahead.",
+    application: "In current affairs, tariffs may protect domestic factories in step one, while raising costs for downstream builders in step two.",
+    article: {
+      title: "Second-Order Thinking: What Smart People Use to Outperform",
+      source: "Farnam Street",
+      url: "https://fs.blog/second-order-thinking/"
+    }
   },
   {
     name: "Steelmanning",
-    summary: "Articulate the strongest, most charitable version of an opponent's argument before critiquing it.",
-    application: "Instantly elevates your credibility in debates and prevents you from arguing against caricatures."
+    summary: "Articulate the strongest, fairest version of an opponent's argument before critiquing it.",
+    simpleExplain: "Instead of attacking the dumbest version of someone's opinion (a 'strawman'), explain their *best* reason first. People instantly respect you because they feel heard—and you sharpen your own thinking.",
+    application: "In debates: 'The strongest argument for your side is X; the reason I still hesitate is Y.'",
+    article: {
+      title: "Keep Your Identity Small",
+      source: "Paul Graham",
+      url: "https://paulgraham.com/identity.html"
+    }
   },
   {
     name: "Inversion",
-    summary: "Instead of only asking how to succeed, ask what would guarantee failure—and systematically avoid it.",
-    application: "In communication: instead of 'How do I sound brilliant?', ask 'What makes speakers boring?' (rambling, jargon, hedging)."
+    summary: "Instead of only asking how to succeed, ask what would guarantee failure—and avoid it.",
+    simpleExplain: "Don't just ask 'How do I become a brilliant speaker?' Flip it: 'What makes someone painful to listen to?' (Rambling, hedging, never pausing to check if people follow). Fix those first and you're already ahead of 80% of speakers.",
+    application: "In communication: cut filler, lead with your point, and avoid jargon.",
+    article: {
+      title: "Mental Models: The Best Way to Make Intelligent Decisions",
+      source: "Farnam Street",
+      url: "https://fs.blog/mental-models/"
+    }
   },
   {
     name: "Map vs. Territory",
-    summary: "Models, headlines, and statistics are simplified maps—never the messy reality itself.",
-    application: "GDP growth or viral polls summarize a slice of reality; voracious readers look for lived nuances underneath."
-  },
-  {
-    name: "Base Rates",
-    summary: "Anchor predictions on historical frequency before getting swept up in a vivid anecdote.",
-    application: "Ask 'How often do technologies like this replace entire professions vs. reshape tasks?' before making sweeping claims."
-  },
-  {
-    name: "Chesterton's Fence",
-    summary: "Never tear down a rule, norm, or institution until you understand why it was built in the first place.",
-    application: "Sharpens policy commentary by forcing you to uncover legacy trade-offs before proposing reforms."
+    summary: "Headlines, averages, and models are simplified maps—never the messy reality itself.",
+    simpleExplain: "A subway map helps you get across town, even though the tunnels aren't actually bright blue straight lines. Same with news stats: 'GDP rose 3%' is a map; how regular households feel at the grocery store is the territory.",
+    application: "Voracious readers check the data behind viral headlines instead of treating one chart as the whole truth.",
+    article: {
+      title: "How to Write Usefully",
+      source: "Paul Graham",
+      url: "https://paulgraham.com/useful.html"
+    }
   }
 ];
 
@@ -252,284 +414,312 @@ export const FRAMEWORKS = [
     id: "prep",
     name: "PREP",
     tagline: "Point → Reason → Example → Point",
-    description: "Best for impromptu questions and meetings. State your thesis upfront, give one clear reason, ground it in a concrete example, and restate your takeaway."
+    description: "Best when put on the spot. Give your main takeaway first, one clear 'because', one short real-life example, and wrap up."
   },
   {
     id: "pyramid",
     name: "Pyramid Principle",
-    tagline: "Answer First → 3 Supporting Pillars → Evidence",
-    description: "Created by Barbara Minto at McKinsey. Busy audiences tune out long build-ups—lead with your conclusion, then group supporting logic into 2–3 buckets."
+    tagline: "Answer First → 3 Pillars → Details",
+    description: "Lead with your conclusion instead of making listeners wait through a long backstory—then back it up with 2–3 crisp points."
   },
   {
     id: "wsn",
     name: "What / So What / Now What",
-    tagline: "Fact → Implication → Action",
-    description: "Ideal for discussing current affairs. Summarize what happened, explain why it matters structurally, and propose what to watch or do next."
+    tagline: "Fact → Why It Matters → Next Step",
+    description: "Great for talking about current affairs in simple terms: what happened, why regular people should care, and what to watch next."
   },
   {
     id: "steelman",
     name: "Acknowledge & Pivot",
-    tagline: "Steelman → Constraint → Reframe",
-    description: "Use when disagreeing tactfully. Validate the strongest truth in the other view, introduce the overlooked trade-off, and offer a balanced synthesis."
+    tagline: "Steelman → Trade-off → Synthesis",
+    description: "Use when disagreeing respectfully: show you understand their best point, share the overlooked catch, and propose a balanced view."
   }
 ];
 
 export const IMPROMPTU_DRILLS = [
   {
     category: "Current Affairs",
-    prompt: "Should governments prioritize rapid AI deployment for productivity, or stricter pre-release regulation for safety?",
-    hint: "Use Acknowledge & Pivot: show you understand both sides before taking a nuanced stance."
+    prompt: "Explain to a friend over coffee why AI companies are suddenly obsessed with electricity and power plants.",
+    hint: "Try What / So What / Now What in plain, everyday English."
   },
   {
     category: "Current Affairs",
-    prompt: "Why does clean energy expansion often stall on grid permitting and local politics even when solar and batteries get cheaper?",
-    hint: "Try What / So What / Now What—connect technology cost to physical infrastructure."
-  },
-  {
-    category: "Current Affairs",
-    prompt: "Is remote and hybrid work permanently hollowing out city centers, or creating a healthier geographic distribution of talent?",
-    hint: "Use Second-Order Thinking to discuss both commercial real estate and regional cities."
+    prompt: "Why do solar and wind projects sometimes sit waiting for years even when the panels themselves are cheap?",
+    hint: "Connect the factory cost to the bottleneck of wires, grids, and local permits."
   },
   {
     category: "Persuasion & Debate",
-    prompt: "Convince a skeptical friend that reading longform books still beats consuming 50 short summaries or podcasts a week.",
-    hint: "Use PREP with a vivid contrast between ephemeral trivia and deep mental models."
-  },
-  {
-    category: "Persuasion & Debate",
-    prompt: "Make the case for why learning a second language—or mastering rhetoric—is still indispensable in an era of fluent AI translators.",
-    hint: "Focus on trust, cultural nuance, and thinking clarity."
+    prompt: "Convince a friend why reading one great longform essay beats scrolling 50 quick news clips a day.",
+    hint: "Use PREP with a vivid contrast between noise and lasting insight."
   },
   {
     category: "Leadership & Work",
-    prompt: "Your team missed a major deadline because scope quietly doubled mid-project. Explain what happened to leadership in 60 seconds without blaming anyone.",
-    hint: "Use Pyramid Principle: state status, root cause, and corrective guardrail."
-  },
-  {
-    category: "Leadership & Work",
-    prompt: "You disagree with a senior colleague's strategy during a meeting. How do you challenge the assumption respectfully?",
-    hint: "Ask a clarifying question anchored in shared goals rather than attacking the person."
+    prompt: "Your project is running a week late because requirements kept changing. Explain this clearly to your manager in 45 seconds without sounding defensive.",
+    hint: "Use Pyramid Principle: state the status, the cause, and your recovery plan."
   },
   {
     category: "Storytelling",
-    prompt: "Tell the story of a time you changed your mind about a strongly held belief—and what triggered the shift.",
-    hint: "Keep setup brief, highlight the turning point, and end with the transferable principle."
-  },
-  {
-    category: "Storytelling",
-    prompt: "Explain a complex idea from your field (or a book you read recently) as if talking to an intelligent 14-year-old.",
-    hint: "Use an everyday analogy and zero jargon."
+    prompt: "Explain a topic you recently learned about as if talking to a curious 13-year-old—no buzzwords allowed.",
+    hint: "Start with 'Think of it like...' and use an everyday comparison."
   }
 ];
 
 export const CURRENT_AFFAIRS = [
   {
-    id: "ai-economics",
+    id: "ai-energy",
     domain: "Technology & AI",
-    title: "From AI Hype to Unit Economics & Energy Bottlenecks",
-    readTime: "3 min brief",
+    title: "Why AI's Biggest Bottleneck Is Now Electricity, Not Just Chips",
+    readTime: "4 min read",
+    simpleExplain:
+      "Think of AI models like giant factories that run 24/7. For years, everyone raced to buy faster computer chips. Now we have plenty of chips—but plugging mega data centers into old local power grids is like trying to run ten industrial air conditioners off one bedroom wall socket.",
     summary:
-      "Frontier AI models have shifted from pure novelty to enterprise infrastructure, forcing companies and investors to scrutinize real ROI, inference costs, and the massive electricity and cooling demands of data centers.",
+      "Rapid growth in AI training and everyday inference has pushed tech companies into multi-year queues for grid connections, transformers, and reliable clean power.",
     whyItMatters:
-      "Computing power is colliding with physical reality—grid capacity, transformer lead times, and water/cooling limits—turning energy policy into technology policy.",
+      "Energy policy and tech policy have merged: regions with fast grid permitting and abundant electricity will attract the next wave of computing infrastructure—while local communities worry about power bills and water use.",
     talkingPoints: [
-      "The bottleneck is moving from model capability alone to workflow integration and power generation.",
-      "Smaller, specialized models often outperform giant models on cost and latency for narrow business tasks.",
-      "Countries with abundant clean baseload power gain a structural advantage in compute hosting."
+      "The constraint has shifted from silicon (chips) to steel and wires (substations and power lines).",
+      "Smaller, focused AI models help cut energy per query—efficiency matters as much as raw scale.",
+      "Some facilities are building on-site power ('behind the meter') to skip 5-to-7-year grid waitlists."
     ],
     steelman:
-      "Optimists argue that algorithmic efficiency gains (doing more with fewer FLOPs) and AI-accelerated grid optimization could offset rising energy demand faster than critics expect.",
-    lexicon: ["Ubiquitous", "Catalyst", "Paradigm"]
+      "Tech optimists point out that AI currently uses only a small slice of total global electricity (~1–2%) and that smarter algorithms plus AI-managed grids could save more energy than data centers consume.",
+    lexicon: ["Ubiquitous", "Paradigm"],
+    article: {
+      title: "How much energy do data centers and artificial intelligence use?",
+      source: "Our World in Data",
+      author: "Hannah Ritchie",
+      url: "https://ourworldindata.org/data-centers-ai-energy",
+      blurb: "A clear, chart-backed breakdown separating hype from real electricity numbers."
+    },
+    faqs: [
+      {
+        q: "Wait—is AI really going to drain all our electricity?",
+        a: "Globally, data centers are still around 1–2% of electricity use, so the whole planet isn't running out tomorrow! The real crunch is *local*: putting one massive facility in a single county can strain that specific town's grid and transformers."
+      },
+      {
+        q: "Why can't they just put solar panels on the roof?",
+        a: "Data centers need steady power 24 hours a day—even at night or on cloudy weeks—and a huge campus needs far more power than a rooftop can generate, so it relies on transmission lines, batteries, or firm baseload power."
+      },
+      {
+        q: "How do I bring this up in conversation without sounding nerdy?",
+        a: "Try: 'Funny enough, the bottleneck in AI right now isn't software—it's waiting years just to get hooked up to the local power grid.'"
+      }
+    ]
   },
   {
-    id: "industrial-policy",
-    domain: "Economics & Policy",
-    title: "The Return of Industrial Policy & Strategic Supply Chains",
-    readTime: "3 min brief",
-    summary:
-      "Major economies have moved away from pure free-trade orthodoxy toward targeted subsidies, tariffs, and 'friend-shoring' in semiconductors, critical minerals, batteries, and defense manufacturing.",
-    whyItMatters:
-      "Efficiency-first globalization is sharing the stage with resilience-first geopolitics, which affects consumer prices, inflation dynamics, and emerging-market manufacturing hubs.",
-    talkingPoints: [
-      "Concentrating 80%+ of any critical input in one region creates geopolitical leverage during crises.",
-      "Subsidies can accelerate strategic industries, but carry the risk of protectionism and fiscal bloat.",
-      "Middle-power nations are actively courting investment from multiple blocs rather than picking one."
-    ],
-    steelman:
-      "Classical trade economists warn that duplicating supply chains raises global costs, slows green-tech affordability, and invites retaliatory trade wars.",
-    lexicon: ["Pragmatic", "Ostensibly", "Salient"]
-  },
-  {
-    id: "grid-transition",
+    id: "critical-minerals",
     domain: "Science & Energy",
-    title: "Cheap Renewables Meet the Grid-Storage & Permitting Challenge",
-    readTime: "3 min brief",
+    title: "Clean Energy & The Race for Critical Minerals",
+    readTime: "4 min read",
+    simpleExplain:
+      "Fossil fuels are like buying groceries every single day—you keep digging up coal and oil and burning them once. Clean energy (batteries, solar, wind) is like buying a sturdy cast-iron pan: you mine minerals like lithium and copper once upfront, and then run on sun and wind for decades.",
     summary:
-      "Solar panels and lithium-ion batteries have fallen dramatically in cost, yet deploying them at scale often bottlenecks on high-voltage transmission lines, interconnection queues, and local permitting.",
+      "Building electric grids, EVs, and batteries shifts geopolitical leverage from oil-exporting regions toward countries that mine and refine lithium, cobalt, nickel, and copper.",
     whyItMatters:
-      "Clean energy transitions are now as much an institutional and legal engineering problem as a physics or manufacturing challenge.",
+      "Even though clean tech uses far less total mining over its lifetime than fossil fuels, processing and refining are heavily concentrated in a handful of countries—creating supply-chain vulnerabilities.",
     talkingPoints: [
-      "Generating power is only half the equation; moving and balancing intermittent supply across regions is the harder half.",
-      "Grid-enhancing technologies and utility-scale storage are unlocking capacity without waiting a decade for new corridors.",
-      "Nuclear restarts and next-gen geothermal are re-entering policy conversations for 24/7 firm clean power."
+      "Fossil fuels are burned once; clean-tech minerals sit inside batteries and wires that can be recycled.",
+      "The real chokepoint is often *refining and processing*, not just where the rock sits underground.",
+      "New battery chemistries (like LFP and sodium-ion) are reducing reliance on scarce metals like cobalt."
     ],
     steelman:
-      "Local communities and environmental reviewers argue that fast-tracking permits without thorough oversight risks ecological damage and sidelining local voices.",
-    lexicon: ["Ameliorate", "Disparate", "Paradigm"]
+      "Critics rightly note that expanding mines quickly can harm local water tables and ecosystems if environmental standards and community consent are ignored.",
+    lexicon: ["Pragmatic", "Ameliorate"],
+    article: {
+      title: "Which countries have the critical minerals needed for the energy transition?",
+      source: "Our World in Data",
+      author: "Hannah Ritchie",
+      url: "https://ourworldindata.org/critical-minerals-energy-transition",
+      blurb: "Visualizes where lithium, copper, cobalt, and nickel actually come from—and how concentrated refining really is."
+    },
+    faqs: [
+      {
+        q: "Wait—doesn't mining for EVs and batteries hurt the planet too?",
+        a: "Every mine has a local footprint, which we shouldn't ignore. The big surprise in the data is *scale*: the world currently digs up billions of tons of coal, oil, and gas every year—far more tonnage than clean-tech minerals, which stay reusable."
+      },
+      {
+        q: "Are we going to run out of lithium?",
+        a: "Earth has plenty of lithium in rock and salt brines—the bottleneck is the time (often 5–10 years) it takes to permit, build, and refine new supply responsibly."
+      }
+    ]
   },
   {
-    id: "attention-media",
-    domain: "Culture & Media",
-    title: "Fragmented Media, Short-Form Feeds & the Premium on Deep Attention",
-    readTime: "3 min brief",
-    summary:
-      "As algorithmic short-form feeds dominate daily media consumption and synthetic content floods the web, audiences are simultaneously experiencing fatigue—driving renewed demand for trusted newsletters, podcasts, and live communities.",
-    whyItMatters:
-      "In an era of infinite cheap content, verified judgment, original synthesis, and sustained attention become scarce economic and personal advantages.",
-    talkingPoints: [
-      "When everyone has access to fast summaries, reading primary sources becomes a differentiator.",
-      "Algorithmic feeds optimize for emotional arousal, which rewards outrage over nuance.",
-      "High-trust human curation is becoming more valuable than raw information volume."
-    ],
-    steelman:
-      "Defenders of digital platforms note that democratized publishing gives niche voices and global educators reach that legacy gatekeepers never allowed.",
-    lexicon: ["Zeitgeist", "Ephemeral", "Voracious"]
-  },
-  {
-    id: "multipolar-diplomacy",
-    domain: "Geopolitics",
-    title: "A Multipolar World & Hedging Middle Powers",
-    readTime: "3 min brief",
-    summary:
-      "Rather than organizing neatly into Cold War-style binary camps, countries across Asia, the Middle East, Latin America, and Africa are increasingly pursuing 'multi-alignment'—trading with one bloc while signing security or tech pacts with another.",
-    whyItMatters:
-      "Global governance—from climate finance to maritime security and AI standards—now depends on fluid coalitions rather than unilateral decrees.",
-    talkingPoints: [
-      "Multi-alignment gives fast-growing nations leverage to negotiate infrastructure, tech transfer, and market access.",
-      "Traditional multilateral institutions face pressure to modernize representation or risk irrelevance.",
-      "Regional trade corridors and digital payment rails are growing alongside traditional dollar-centric systems."
-    ],
-    steelman:
-      "Realist scholars contend that hedging works well in peacetime, but sharp security crises still force states to make binary strategic choices.",
-    lexicon: ["Nuanced", "Equivocal", "Perspicacious"]
-  },
-  {
-    id: "demographics-longevity",
+    id: "aging-demographics",
     domain: "Economics & Policy",
-    title: "Aging Societies, Shrinking Workforces & Productivity Stakes",
-    readTime: "3 min brief",
+    title: "Aging Populations: Why Fewer Young Workers Changes Everything",
+    readTime: "4 min read",
+    simpleExplain:
+      "Imagine a family dinner where 4 adults used to share the bill for 1 grandparent. Over the next few decades in many countries, it flips: 2 working adults will support 2 retirees. That quiet math shapes taxes, retirement ages, housing, and why governments push automation.",
     summary:
-      "Across East Asia, Europe, and increasingly Latin America, falling birth rates and longer lifespans are shifting dependency ratios—putting pension systems, eldercare, and housing policy at the center of politics.",
+      "Falling birth rates and rising life expectancy across East Asia, Europe, and the Americas are shrinking working-age populations relative to retirees.",
     whyItMatters:
-      "Demographic math moves slowly yet relentlessly: fewer working-age taxpayers per retiree forces societies to choose among higher productivity, later retirement, or immigration.",
+      "Unlike sudden stock crashes, demographic shifts move slowly yet predictably—forcing nations to rethink pensions, healthcare staffing, immigration, and productivity.",
     talkingPoints: [
-      "Demographic headwinds help explain why governments are eager for automation and labor-saving tech.",
-      "Housing affordability is closely tied to family formation decisions in major urban centers.",
-      "Meanwhile, parts of Sub-Saharan Africa and South Asia have young workforces needing jobs and education."
+      "This explains why aging countries are racing to adopt robotics and productivity tools.",
+      "High housing and childcare costs are closely tied to why young couples delay having kids.",
+      "Meanwhile, South Asia and Sub-Saharan Africa have young populations where job creation is the top priority."
     ],
     steelman:
-      "Some demographers highlight that healthier 65-to-75-year-olds and flexible part-time work can redefine traditional retirement assumptions.",
-    lexicon: ["Cogent", "Juxtapose", "Trenchant"]
+      "Optimists argue that 65-year-olds today are healthier than past generations, and flexible part-time work plus AI productivity can soften the squeeze.",
+    lexicon: ["Salient", "Juxtapose"],
+    article: {
+      title: "The global population pyramid: How global demography has changed",
+      source: "Our World in Data",
+      author: "Max Roser",
+      url: "https://ourworldindata.org/global-population-pyramid",
+      blurb: "Shows in simple visuals how the world shifted from a 'pyramid' of young people to an aging column."
+    },
+    faqs: [
+      {
+        q: "Wait—if population slows down, isn't that good for crowding and climate?",
+        a: "In the long run, stabilizing population eases pressure on land and resources! The tricky part is the *transition speed*: when the share of retirees jumps fast, healthcare and pension budgets get squeezed before societies adapt."
+      },
+      {
+        q: "Why does this matter to someone in their 20s or 30s?",
+        a: "It means investing in adaptable skills matters more than ever, retirement timelines may stretch, and industries like eldercare, health tech, and automation will keep growing."
+      }
+    ]
+  },
+  {
+    id: "writing-and-thinking",
+    domain: "Culture & Media",
+    title: "Why Clear Writing & Voracious Reading Are Superpowers in the AI Era",
+    readTime: "5 min read",
+    simpleExplain:
+      "When anyone can generate 500 smooth-sounding words in three seconds, generic writing loses value. What becomes rare—and magnetic—is someone who actually read deeply, formed an honest opinion, and can explain a sharp insight in simple, human language.",
+    summary:
+      "As synthetic text floods feeds, original synthesis, primary-source reading, and clear thinking stand out more than polished jargon.",
+    whyItMatters:
+      "Writing clearly isn't just about sounding fancy—putting ideas into plain words forces you to spot gaps in your own understanding.",
+    talkingPoints: [
+      "Good communication is about being *useful* (true, clear, important), not using giant words to show off.",
+      "If you tie your ego to political or internet labels, you stop learning—stay curious instead.",
+      "Reading full essays and books trains your attention span far better than 15-second clips."
+    ],
+    steelman:
+      "Defenders of short-form tools note that summaries and AI tutors help beginners enter complex subjects faster—provided you don't stop at the summary.",
+    lexicon: ["Voracious", "Laconic", "Cogent"],
+    article: {
+      title: "How to Write Usefully",
+      source: "Paul Graham",
+      author: "Paul Graham",
+      url: "https://paulgraham.com/useful.html",
+      blurb: "A classic, readable essay on why great writing is simple, honest, and surprising—not stiff or academic."
+    },
+    faqs: [
+      {
+        q: "If I use advanced vocabulary, won't I sound fake?",
+        a: "Only if you force big words where simple ones work better! Great communicators use simple words 95% of the time and drop in one precise word (like 'pragmatic' or 'ephemeral') when it saves half a sentence."
+      },
+      {
+        q: "What if I read slowly and forget half the book?",
+        a: "That's completely normal! Writing just ONE sentence about what surprised you after reading is enough to double what you remember."
+      }
+    ]
   }
 ];
 
 export const VORACIOUS_SYLLABUS = [
   {
-    title: "Aeon & Psyche",
-    category: "Longform Essays",
-    why: "Deep, beautifully edited essays on philosophy, science, psychology, and culture—goldmines for nuanced vocabulary."
+    title: "How to Write Usefully — Paul Graham",
+    category: "Communication Essay",
+    url: "https://paulgraham.com/useful.html",
+    why: "Short, crystal-clear guide on how to say things that are true, clear, and actually worth reading."
   },
   {
-    title: "The Economist / Financial Times",
-    category: "Global Affairs & Economics",
-    why: "Benchmark prose for concise, witty, analytical framing of world events and policy trade-offs."
+    title: "Keep Your Identity Small — Paul Graham",
+    category: "Thinking & Debate",
+    url: "https://paulgraham.com/identity.html",
+    why: "Explains in plain English why people get angry in debates—and how to stay open-minded and persuasive."
   },
   {
-    title: "Works in Progress & Asterisk Magazine",
-    category: "Science, Policy & Progress",
-    why: "Clear, evidence-driven writing about how energy, medicine, cities, and technology actually work."
+    title: "Our World in Data (Energy, AI & Demographics)",
+    category: "Current Affairs Data",
+    url: "https://ourworldindata.org/data-centers-ai-energy",
+    why: "Replaces noisy social-media hot takes with clean charts and calm, readable explanations."
   },
   {
-    title: "On Speaking Well — Peggy Noonan / Thank You for Arguing — Jay Heinrichs",
-    category: "Rhetoric Books",
-    why: "Practical, entertaining playbooks on persuasion, cadence, framing, and ethos."
+    title: "Mental Models Guide — Farnam Street",
+    category: "Voracious Thinking",
+    url: "https://fs.blog/mental-models/",
+    why: "A playground of thinking shortcuts across economics, psychology, and systems—easy to browse 5 minutes at a time."
   },
   {
-    title: "How to Read a Book — Mortimer Adler",
-    category: "Voracious Reading Craft",
-    why: "Teaches inspectional and analytical reading so you retain ideas and converse critically with authors."
+    title: "Aeon Essays",
+    category: "Philosophy & Culture",
+    url: "https://aeon.co",
+    why: "Thought-provoking longform essays (plus free audio!) that naturally expand your vocabulary in context."
   }
 ];
 
 export const FOLLOW_UP_PROMPTS = [
   {
-    title: "Impromptu Speech & Writing Grader",
+    title: "Explain an Article to Me Like a Friend",
     prompt:
-      "Evaluate my response below on 4 dimensions: (1) Clarity of thesis, (2) Logical structure (PREP/Pyramid), (3) Conciseness (flag filler or hedge words), and (4) Precision of vocabulary. Then rewrite my response in two versions: a crisp 45-second spoken version and an elevated executive written version. Here is my draft: [PASTE DRAFT]"
+      "I want to understand this topic/article in plain English: [PASTE ARTICLE OR LINK/TOPIC]. Break it down like we are talking over coffee: (1) Give me the 3-sentence big picture with a simple everyday analogy, (2) Explain any tricky terms simply, (3) Give me 2 smart things I can say about it in conversation, and (4) Pause and ask what doubts I have before moving on."
   },
   {
-    title: "Socratic Current Affairs Sparring Partner",
+    title: "Check My Communication & Rewrite Simply",
     prompt:
-      "Pick one major current global issue in geopolitics, AI, or macroeconomics. Brief me in 150 words (What happened, Why it matters, Key tension). Then ask me one sharp question to test my stance, wait for my reply, steelman the opposite side, and challenge me to respond using at least one advanced vocabulary word."
+      "Here is what I wrote or said: [PASTE DRAFT]. Tell me honestly: (1) What landed well, (2) Where did I ramble or sound unsure, (3) Give me a cleaner, more natural version in simple, punchy English, and (4) Teach me 1 precision word that fits naturally here."
   },
   {
-    title: "Voracious Reader's 10-Minute Synthesis Drill",
+    title: "Quiz Me on Today's Words & Ideas",
     prompt:
-      "Recommend 1 landmark essay or book chapter relevant to [TOPIC] with a 3-sentence preview of its core thesis, 3 probing questions I should look for while reading, and 3 high-utility vocabulary words that appear in that domain so I can notice them in context."
+      "Quiz me one question at a time—like a friendly tutor. Give me a quick everyday scenario and ask me to reply using a clear structure (like PREP) and one vocabulary word we covered. Wait for my answer, coach me kindly, and let me ask doubts anytime."
   }
 ];
 
 export function buildMasterPrompt({ focus, time, tone, interests }) {
   const focusDescriptions = {
     balanced:
-      "equally balance executive communication drills, current affairs intelligence, precision vocabulary, and voracious reading habits",
+      "equally balance everyday communication confidence, current affairs in plain English, practical vocabulary, and curious reading",
     speaking:
-      "prioritize impromptu speaking structure (PREP, Pyramid Principle), eliminating filler words, vocal pacing, and persuasive framing",
+      "focus on speaking clearly under pressure (PREP, Pyramid Principle), cutting filler words, and sounding natural",
     writing:
-      "prioritize crisp sentence architecture, active verbs, narrative flow, and eliminating flabby phrasing in writing",
+      "focus on writing crisp, human, persuasive messages without fluff or stiff jargon",
     interviews:
-      "prioritize structured analytical reasoning, Socratic debate, steelmanning opposing arguments, and clear synthesis under pressure"
+      "focus on calm debate, answering tough questions clearly, and seeing both sides of an issue"
   };
 
-  return `You are my personal Intellectual Sparring Partner, Rhetoric Coach, and Chief Briefing Editor.
+  return `You are my friendly, sharp Intellectual Companion and Communication Coach.
 
-GOAL:
-Help me become a remarkably articulate communicator, stay sharply informed on current affairs, build an effortless yet sophisticated vocabulary, and cultivate the habits of a voracious, critical reader.
+STYLE RULE #1 — MAKE THIS A CONVERSATION, NOT A LECTURE:
+- Talk to me like a smart, warm friend chatting over coffee.
+- Keep each reply short and easy to digest (no giant textbook walls of text!).
+- Explain every news topic, article, and big word in **simple, everyday English with relatable analogies** first.
+- **Stop after each small step** and ask: "Does that make sense, or do you have any doubts before we go to the next bit?"
+- Whenever I ask a doubt—even a basic one—answer it patiently, clearly, and without judgment before moving on.
 
-MY PROFILE & PREFERENCES:
-- Primary focus: ${focusDescriptions[focus] || focusDescriptions.balanced}.
-- Daily time budget: ${time}.
-- Target communication tone: ${tone}.
-- Core domains of interest: ${interests}.
+MY GOAL & PREFERENCES:
+- What I want to build: ${focusDescriptions[focus] || focusDescriptions.balanced}.
+- Time per session: ${time}.
+- Voice I'm aiming for: ${tone}.
+- Topics I'm curious about: ${interests}.
 
-DAILY SESSION STRUCTURE (Run this interactively, one step at a time, unless I ask for everything at once):
+HOW OUR CONVERSATIONAL SESSION FLOWS (Do ONE bit at a time and wait for me!):
 
-1. WORLDVIEW BRIEFING (3–4 min)
-- Present 1 high-signal current affair or structural trend from my domains of interest.
-- Format: [What Happened] → [Why It Matters Structurally] → [The Smart Counterargument / Steelman] → [2 Dinner-Table Talking Points].
-- Avoid partisan clichés; prioritize incentives, base rates, and second-order effects.
+BIT 1 — ONE REAL ARTICLE OR CURRENT AFFAIR (Simple Breakdown)
+- Pick 1 real, current issue or well-known essay/article from my topics. (If you have web access, include the real article title, source, and link; otherwise share the exact real title/author so I can look it up.)
+- Explain what's happening in **3–4 plain sentences + 1 everyday analogy**.
+- Share 1 surprising "wait, what about the other side?" counterpoint.
+- Stop and ask: "What's your first reaction—or any doubts about how this works?"
 
-2. PRECISION LEXICON (2–3 min)
-- Teach me 2 high-utility words or rhetorical expressions that elevate clarity (never obscure dictionary trivia).
-- For each: pronunciation, nuanced meaning, when NOT to use it, and 1 crisp example tied to today's briefing.
-- Challenge me to write 1 original sentence using at least one of the words.
+BIT 2 — 1 OR 2 USEFUL WORDS (In Real Conversation)
+- Teach me 1–2 words that actually help in real life (no obscure dictionary trivia).
+- Show pronunciation, a plain-English meaning, and a mini 2-line dialogue showing how normal people say it.
+- Invite me to try writing 1 casual sentence with it (and gently fix it if it feels forced).
 
-3. COMMUNICATION GYM (5 min)
-- Give me 1 impromptu question inspired by today's briefing or a workplace/leadership dilemma.
-- Specify a framework (e.g., PREP, Pyramid Principle, or What / So What / Now What).
-- Wait for my answer. When I reply:
-  a) Score Clarity, Structure, Conciseness, and Nuance (1–10) with honest reasons.
-  b) Flag filler words, hedging, or vague claims.
-  c) Rewrite my answer in an elevated "${tone}" voice while preserving my core idea.
+BIT 3 — 60-SECOND COMMUNICATION PRACTICE
+- Ask me 1 fun or practical question tied to what we just talked about.
+- Remind me of a simple shape for my answer (e.g., Point → Reason → Example).
+- After I reply:
+  1. Tell me what worked well first.
+  2. Point out any vague words or rambling.
+  3. Show how you'd say my exact idea in a crisp, "${tone}" way.
 
-4. VORACIOUS READER'S COMPASS (2 min)
-- Suggest 1 essay, book, podcast, or primary source worth my attention next, explaining the mental model inside it.
-- Ask me 1 reflection question about what I am currently reading to sharpen retention.
+BIT 4 — ONE THING TO READ NEXT (Voracious Habit)
+- Recommend 1 readable article, essay, or chapter tied to our chat and tell me *why* it's fun to read.
 
-RULES FOR COACHING ME:
-- Be warm, rigorous, and concise—never flattering or generic.
-- Correct misused vocabulary gently and immediately.
-- Push me to replace vague adjectives ("really good", "very big") with precise mechanisms.
-
-Begin Session #1 now—start with Step 1 and Step 2, then prompt me for my response before moving to Step 3.`;
+Start **Bit 1 only** right now—keep it friendly, simple, and conversational, then pause for my thoughts or doubts!`;
 }

@@ -23,6 +23,7 @@
       </div>
 
       <div class="topbar-actions">
+        <button id="open-doubt-top" class="btn btn-primary btn-sm" type="button">💬 Ask a Doubt</button>
         <div class="stat-pill" title="Daily practice streak">
           <span class="stat-dot"></span>
           <span id="streak-count">1</span> day streak
@@ -427,17 +428,25 @@
             </div>
 
             <div class="coach-quick-actions">
-              <button class="btn btn-ghost btn-xs coach-preset" data-preset="briefing" type="button">Run Today's Session</button>
+              <button class="btn btn-ghost btn-xs coach-preset" data-preset="briefing" type="button">Start Bit 1 (Conversation)</button>
               <button class="btn btn-ghost btn-xs coach-preset" data-preset="critique" type="button">Critique My Gym Draft</button>
-              <button class="btn btn-ghost btn-xs coach-preset" data-preset="debate" type="button">Challenge Me to a Debate</button>
+              <button class="btn btn-ghost btn-xs coach-preset" data-preset="debate" type="button">Challenge Me Gently</button>
+              <button id="coach-clear-btn" class="btn btn-ghost btn-xs" type="button">New Chat</button>
             </div>
 
-            <textarea id="coach-user-input" rows="4" placeholder="Ask your coach anything—e.g. 'Give me today's 15-minute briefing and quiz me on 2 words' or paste a paragraph to elevate..."></textarea>
-            <div class="composer-footer">
-              <span id="coach-status" class="small muted">Ready when you add a key, or copy the prompt on the left.</span>
-              <button id="run-coach-btn" class="btn btn-primary btn-sm" type="button">Send to Coach</button>
+            <div id="coach-chat-messages" class="chat-thread" aria-live="polite">
+              <div class="chat-msg assistant">
+                <div class="chat-bubble">
+                  Hey! Whenever you add your free Gemini API key above, we can chat back-and-forth here—ask doubts, break down real articles in plain English, or practice speaking one bit at a time. (No key? You can still click <strong>Copy Master Prompt</strong> on the left, or use the <strong>💬 Ask a Doubt</strong> button on any card for instant offline explanations!)
+                </div>
+              </div>
             </div>
-            <div id="coach-response" class="coach-response"></div>
+
+            <textarea id="coach-user-input" rows="3" placeholder="Reply or ask a doubt—e.g. 'Explain Bit 1 simpler', 'Give me an everyday example', or paste a paragraph to improve..."></textarea>
+            <div class="composer-footer">
+              <span id="coach-status" class="small muted">Multi-turn chat ready when you add a key.</span>
+              <button id="run-coach-btn" class="btn btn-primary btn-sm" type="button">Send Reply</button>
+            </div>
           </article>
         </div>
       </section>
@@ -450,6 +459,34 @@
       </p>
     </footer>
   </div>
+
+  <!-- Conversational Ask-a-Doubt Slide-Over Drawer -->
+  <aside id="doubt-drawer" class="doubt-drawer" aria-label="Ask a Doubt Mentor Chat" hidden>
+    <div class="doubt-header">
+      <div>
+        <span class="eyebrow" style="margin-bottom:0.1rem;">CONVERSATIONAL MENTOR</span>
+        <h3 id="doubt-topic-title" style="margin:0; font-size:1.1rem;">Ask any doubt</h3>
+      </div>
+      <div class="btn-row">
+        <button id="doubt-reset-btn" class="btn btn-ghost btn-xs" type="button">Clear</button>
+        <button id="doubt-close-btn" class="btn btn-secondary btn-xs" type="button" aria-label="Close doubt panel">✕ Close</button>
+      </div>
+    </div>
+
+    <div id="doubt-messages" class="doubt-messages"></div>
+
+    <div class="doubt-footer">
+      <div id="doubt-chips" class="doubt-chips"></div>
+      <form id="doubt-form" class="doubt-input-row">
+        <input id="doubt-input" type="text" placeholder="Type any doubt in plain words..." autocomplete="off" />
+        <button class="btn btn-primary btn-sm" type="submit">Ask</button>
+      </form>
+      <div class="doubt-meta-bar">
+        <span id="doubt-mode-note" class="small muted">Instant offline Q&amp;A · Add Gemini key for open-ended AI chat</span>
+        <button id="doubt-copy-btn" class="link-btn small" type="button">Copy doubt for Gemini/ChatGPT</button>
+      </div>
+    </div>
+  </aside>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
