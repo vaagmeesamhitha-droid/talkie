@@ -13,7 +13,7 @@
   --border: #d5c5a7;
   --accent: #b8252a;       /* Sticker Crimson */
   --accent-soft: rgba(184, 37, 42, 0.1);
-  --blue-note: #7ab3e6;    /* "trust the process." sky-blue note */
+  --blue-note: #7ab3e6;    /* Sky Blue Accent */
   --warm: #c9821e;         /* Marigold Paper Star */
   --warm-soft: rgba(226, 155, 45, 0.16);
   --success: #2a6f4e;
@@ -26,7 +26,6 @@
   --font-display: "Fraunces", Georgia, serif;
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-  --font-hand: "Caveat", cursive;
 }
 
 [data-theme="dark"] {
@@ -65,18 +64,22 @@ body {
   padding: 0;
   min-height: 100vh;
   background-color: var(--bg);
-  /* Subtle woven denim + starry sparkle backdrop */
+  /* Textured denim backdrop with subtle cutout paper stars & sparkles */
   background-image:
-    radial-gradient(circle at 12% 18%, rgba(240, 180, 60, 0.18) 0 1.5px, transparent 2px),
-    radial-gradient(circle at 86% 12%, rgba(251, 245, 232, 0.22) 0 1.5px, transparent 2px),
-    radial-gradient(circle at 72% 44%, rgba(240, 180, 60, 0.14) 0 1.5px, transparent 2px),
-    radial-gradient(circle at 24% 78%, rgba(251, 245, 232, 0.16) 0 1.5px, transparent 2px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' viewBox='0 0 420 420'%3E%3Cg fill='none'%3E%3Cpath d='M52 36l5 13 14 1-11 9 4 13-12-7-12 7 4-13-11-9 14-1z' fill='%23e5a632' opacity='0.28'/%3E%3Cpath d='M350 88l4 10 11 1-9 7 3 10-9-5-9 5 3-10-9-7 11-1z' fill='%23f1bd4f' opacity='0.24'/%3E%3Cpath d='M210 320l5 12 13 1-10 8 3 12-11-6-11 6 3-12-10-8 13-1z' fill='%23e5a632' opacity='0.22'/%3E%3Cpath d='M130 190l2 7 7 2-7 2-2 7-2-7-7-2 7-2z' fill='%23fbf5e8' opacity='0.26'/%3E%3Cpath d='M380 265l2 6 6 2-6 2-2 6-2-6-6-2 6-2z' fill='%23fbf5e8' opacity='0.24'/%3E%3Ccircle cx='30' cy='310' r='2' fill='%23f1bd4f' opacity='0.3'/%3E%3Ccircle cx='290' cy='45' r='1.8' fill='%23fbf5e8' opacity='0.25'/%3E%3C/g%3E%3C/svg%3E"),
     repeating-linear-gradient(
       135deg,
       rgba(255, 255, 255, 0.025) 0px,
       rgba(255, 255, 255, 0.025) 2px,
       transparent 2px,
       transparent 6px
+    ),
+    repeating-linear-gradient(
+      45deg,
+      rgba(0, 0, 0, 0.03) 0px,
+      rgba(0, 0, 0, 0.03) 1px,
+      transparent 1px,
+      transparent 5px
     ),
     linear-gradient(160deg, var(--denim-light) 0%, var(--denim) 52%, var(--denim-deep) 100%);
   background-attachment: fixed;
@@ -120,38 +123,23 @@ p {
   gap: 0.9rem;
 }
 
-/* "HELLO my name is / TALKIE" Sticker Badge */
-.name-tag-badge {
-  background: #fbf5e8;
-  border: 2px solid #201a16;
-  border-radius: 9px;
-  overflow: hidden;
-  box-shadow: 3px 3px 0 rgba(12, 26, 44, 0.45);
-  transform: rotate(-3deg);
+/* Denim Patch Brand Mark */
+.brand-mark {
+  width: 46px;
+  height: 46px;
+  border-radius: 10px;
+  background: var(--denim-deep);
+  color: #f2b749;
+  border: 2px dashed rgba(242, 183, 73, 0.75);
+  outline: 2px solid #13253a;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 700;
+  box-shadow: 3px 3px 0 rgba(10, 22, 38, 0.45);
+  transform: rotate(-2deg);
   flex-shrink: 0;
-  text-align: center;
-}
-
-.name-tag-top {
-  display: block;
-  background: #b8252a;
-  color: #fff8ee;
-  font-size: 0.56rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  padding: 0.16rem 0.5rem;
-}
-
-.name-tag-bottom {
-  display: block;
-  color: #201a16;
-  font-family: var(--font-hand);
-  font-size: 1.15rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  padding: 0.05rem 0.55rem 0.12rem;
-  line-height: 1.1;
 }
 
 .brand-title {
@@ -161,28 +149,10 @@ p {
   text-shadow: 1px 2px 0 rgba(10, 22, 38, 0.45);
 }
 
-.star-accent {
-  color: #f2b749;
-  font-size: 1.1rem;
-  vertical-align: middle;
-}
-
 .brand-subtitle {
-  margin: 0.15rem 0 0;
+  margin: 0.12rem 0 0;
   font-size: 0.82rem;
   color: var(--on-denim-muted);
-}
-
-.process-pill {
-  display: inline-block;
-  background: var(--blue-note);
-  color: #13283f;
-  font-weight: 700;
-  font-size: 0.76rem;
-  padding: 0.05rem 0.5rem;
-  border-radius: 999px;
-  border: 1.5px solid #16304c;
-  box-shadow: 1px 2px 0 rgba(10, 22, 38, 0.3);
 }
 
 .topbar-actions {
@@ -446,9 +416,59 @@ textarea:focus {
   transform: translateX(-50%) rotate(-1.5deg);
   width: 78px;
   height: 16px;
-  background: rgba(242, 183, 73, 0.78);
+  background: rgba(242, 183, 73, 0.82);
   border: 1px solid rgba(32, 26, 22, 0.25);
   border-radius: 2px;
+}
+
+/* Blue-and-white gingham swatch strip on the daily checklist card */
+.ritual-checklist {
+  background-image:
+    linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 100%
+    );
+  overflow: hidden;
+  padding-top: 1.65rem;
+}
+
+.ritual-checklist::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 14px;
+  background-color: #fbf5e8;
+  background-image:
+    linear-gradient(90deg, rgba(60, 110, 168, 0.38) 50%, transparent 50%),
+    linear-gradient(rgba(60, 110, 168, 0.38) 50%, transparent 50%);
+  background-size: 12px 12px;
+  border-bottom: 1.5px solid var(--border);
+}
+
+/* 35mm film-strip sprocket edge on timer bar */
+.timer-bar {
+  position: relative;
+}
+
+.timer-bar::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 7px;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      #201a16 0 8px,
+      #fbf5e8 8px 14px,
+      #201a16 14px 20px
+    );
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  opacity: 0.85;
 }
 
 .card-header {
@@ -867,7 +887,7 @@ textarea:focus {
   gap: 0.75rem;
   background: var(--surface-alt);
   border: 1.5px solid var(--border);
-  padding: 0.75rem 1rem;
+  padding: 1.1rem 1rem 0.75rem;
   border-radius: var(--radius-sm);
   margin-bottom: 1rem;
 }
@@ -1034,18 +1054,20 @@ textarea:focus {
   text-decoration: underline;
 }
 
-/* Lexicon & Flashcards */
+/* Lexicon & Flashcards (Postage-Stamp Frame) */
 .flashcard-stage {
   min-height: 220px;
-  border: 2px dashed var(--border);
-  border-radius: var(--radius-sm);
+  border: 2px dashed #b9a482;
+  outline: 6px solid #fffdf7;
+  box-shadow: 0 0 0 8px var(--border);
+  border-radius: 4px;
   background: #fffdf7;
   padding: 1.35rem;
   display: flex;
   flex-direction: column;
   justify-content: center;
   cursor: pointer;
-  margin-bottom: 0.9rem;
+  margin: 0.45rem 0.4rem 1.15rem;
 }
 
 [data-theme="dark"] .flashcard-stage {
